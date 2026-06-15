@@ -153,8 +153,11 @@ function Dashboard() {
 
       {/* Quick actions */}
       <section className="mt-5 grid grid-cols-3 gap-3">
-        <QuickAction to="/add" label="Ajouter" icon="＋" />
+        <QuickAction to="/add" label="Dépense" icon="－" />
+        <QuickAction to="/revenues" label="Revenus" icon="＋" />
+        <QuickAction to="/calendar" label="Calendrier" icon="▥" />
         <QuickAction to="/budget" label="Budget" icon="⊞" />
+        <QuickAction to="/summary" label="Bilan mois" icon="◐" />
         <QuickAction to="/insights" label="Bilan IA" icon="✦" />
       </section>
 
