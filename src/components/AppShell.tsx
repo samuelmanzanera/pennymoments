@@ -59,17 +59,13 @@ export function AppShell({
       <nav className="fixed bottom-0 inset-x-0 mx-auto max-w-md border-t border-border bg-surface-elevated/95 backdrop-blur-md safe-bottom flex items-stretch px-2">
         <NavItem to="/dashboard" icon={Home} label="Accueil" active={pathname === "/dashboard"} />
         <NavItem to="/budget" icon={Wallet} label="Budget" active={pathname === "/budget"} />
-        <Link
-          to="/add"
-          className="flex flex-1 flex-col items-center justify-center gap-1 py-1"
-        >
+        <Link to="/add" className="flex flex-1 flex-col items-center justify-center gap-1 py-1">
           <span className="flex h-12 w-12 -mt-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[var(--shadow-card)] ring-4 ring-background">
             <Plus className="h-6 w-6" />
           </span>
           <span className="text-[11px] font-medium text-muted-foreground">Ajouter</span>
         </Link>
         <NavItem to="/insights" icon={Sparkles} label="Bilan" active={pathname === "/insights"} />
-        <NavItem to="/budget" icon={Wallet} label="Profil" active={false} />
       </nav>
     </div>
   );
