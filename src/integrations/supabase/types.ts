@@ -122,8 +122,11 @@ export type Database = {
           created_at: string
           date: string
           id: string
+          is_fixed: boolean
+          is_planned: boolean
           merchant: string | null
           notes: string | null
+          recurring: boolean
           source: string
           user_id: string
         }
@@ -133,8 +136,11 @@ export type Database = {
           created_at?: string
           date?: string
           id?: string
+          is_fixed?: boolean
+          is_planned?: boolean
           merchant?: string | null
           notes?: string | null
+          recurring?: boolean
           source?: string
           user_id: string
         }
@@ -144,8 +150,11 @@ export type Database = {
           created_at?: string
           date?: string
           id?: string
+          is_fixed?: boolean
+          is_planned?: boolean
           merchant?: string | null
           notes?: string | null
+          recurring?: boolean
           source?: string
           user_id?: string
         }
@@ -183,6 +192,45 @@ export type Database = {
           locale?: string
           name?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      revenues: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          date: string
+          id: string
+          notes: string | null
+          recurring: boolean
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          category?: string
+          created_at?: string
+          date?: string
+          id?: string
+          notes?: string | null
+          recurring?: boolean
+          source: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          date?: string
+          id?: string
+          notes?: string | null
+          recurring?: boolean
+          source?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
