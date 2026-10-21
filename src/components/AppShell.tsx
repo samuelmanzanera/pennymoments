@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Wallet, Plus, Sparkles, type LucideIcon } from "lucide-react";
+import { Home, Wallet, Plus, Sparkles, Settings, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
@@ -64,9 +64,14 @@ export function AppShell({
             <Plus className="h-6 w-6" />
           </span>
           <span className="text-[11px] font-medium text-muted-foreground">Ajouter</span>
-        </Link> 
+        </Link>
         <NavItem to="/insights" icon={Sparkles} label="Bilan" active={pathname === "/insights"} />
-        <NavItem to="/settings" icon={Wallet} label="Paramètres" active={pathname === "/settings"} />
+        <NavItem
+          to="/settings"
+          icon={Settings}
+          label="Paramètres"
+          active={pathname === "/settings"}
+        />
       </nav>
     </div>
   );
