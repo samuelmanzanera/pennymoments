@@ -5,11 +5,19 @@ import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { eur, monthLabel } from "@/lib/format";
-import { useMemo, useState } from "react";
+import { currentMonth, eur, monthLabel } from "@/lib/format";
+import { useState } from "react";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Repeat, Pin, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectValue, SelectTrigger } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/calendar")({
   head: () => ({ meta: [{ title: "Calendrier — Mindful Budget" }] }),
@@ -17,229 +25,257 @@ export const Route = createFileRoute("/_authenticated/calendar")({
 });
 
 function CalendarView() {
-  const qc = useQueryClient();
-  const today = new Date();
-  const [cursor, setCursor] = useState({ month: today.getMonth() + 1, year: today.getFullYear() });
-  const [selected, setSelected] = useState<string>(today.toISOString().slice(0, 10));
+  const queryClient = useQueryClient();
+  const [addMonth, setAddMonth] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
   const [merchant, setMerchant] = useState("");
-  const [isFixed, setIsFixed] = useState(false);
+  const [description, setDescription] = useState("");
+  const [date, setDate] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [recurring, setRecurring] = useState(false);
 
-  const start = `${cursor.year}-${String(cursor.month).padStart(2, "0")}-01`;
-  const end = new Date(cursor.year, cursor.month, 1).toISOString().slice(0, 10);
+  const { month, year } = currentMonth();
+  const [currentYear, setYear] = useState(year);
 
   const { data: expenses } = useQuery({
-    queryKey: ["calendar-exp", cursor.month, cursor.year],
+    queryKey: ["calendar-exp", currentYear],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("expenses")
-        .select("id, amount, merchant, date, is_fixed, is_planned, recurring, category_id")
-        .gte("date", start).lt("date", end)
+        .select("id, amount, merchant, notes, date, is_planned, category_id")
+        .gte("date", `${currentYear}-01-01`)
+        .lt("date", `${currentYear}-12-31`)
         .order("date");
       if (error) throw error;
       return data ?? [];
     },
   });
 
-  const { data: categories } = useQuery({
-    queryKey: ["categories-current", cursor.month, cursor.year],
+  const { data: allCategories = [] } = useQuery({
+    queryKey: ["categories", month, currentYear],
     queryFn: async () => {
-      const { data: b } = await supabase.from("budgets").select("id")
-        .eq("month", cursor.month).eq("year", cursor.year).maybeSingle();
-      if (!b) return [];
-      const { data } = await supabase.from("budget_categories").select("*").eq("budget_id", b.id);
+      const { data: budget } = await supabase
+        .from("budgets")
+        .select("id")
+        .eq("month", month)
+        .eq("year", currentYear)
+        .maybeSingle();
+      if (!budget) return [];
+      const { data } = await supabase
+        .from("budget_categories")
+        .select("*")
+        .eq("budget_id", budget.id)
+        .order("sort_order");
       return data ?? [];
     },
   });
 
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-
-  const addPlanned = useMutation({
+  const addExpense = useMutation({
     mutationFn: async () => {
-      const amt = Number(amount.replace(",", "."));
-      if (!amt || amt <= 0) throw new Error("Montant invalide");
-      const { data: u } = await supabase.auth.getUser();
+      const parsedAmount = Number(amount.replace(",", "."));
+      if (!parsedAmount || parsedAmount <= 0) throw new Error("Montant invalide");
+      if (!date || date.slice(0, 7) !== `${currentYear}-${String(addMonth).padStart(2, "0")}`) {
+        throw new Error("La date doit être dans le mois sélectionné");
+      }
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!authData.user) throw new Error("Non connecté");
+
       const { error } = await supabase.from("expenses").insert({
-        user_id: u.user!.id,
-        amount: amt,
+        user_id: authData.user.id,
+        amount: parsedAmount,
         merchant: merchant.trim() || null,
-        date: selected,
-        category_id: categoryId,
-        is_planned: new Date(selected) > today,
-        is_fixed: isFixed,
-        recurring: isFixed,
+        notes: description.trim() || null,
+        category_id: categoryId || null,
+        date,
         source: "manual",
+        recurring,
       });
       if (error) throw error;
     },
-    onSuccess: () => {
-      toast.success("Ajouté au calendrier");
-      setAmount(""); setMerchant("");
-      qc.invalidateQueries({ queryKey: ["calendar-exp"] });
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-      qc.invalidateQueries({ queryKey: ["summary"] });
+    onSuccess: async () => {
+      toast.success("Dépense enregistrée");
+      setAddMonth(null);
+      setAmount("");
+      setMerchant("");
+      setDescription("");
+      setCategoryId("");
+      await queryClient.invalidateQueries({ queryKey: ["calendar-exp", currentYear] });
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      await queryClient.invalidateQueries({ queryKey: ["summary"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (error) => toast.error(error.message),
   });
 
-  const grid = useMemo(() => buildGrid(cursor.year, cursor.month), [cursor]);
-
-  const byDate = new Map<string, { total: number; fixed: boolean; planned: boolean; count: number }>();
-  for (const e of expenses ?? []) {
-    const k = e.date;
-    const prev = byDate.get(k) ?? { total: 0, fixed: false, planned: false, count: 0 };
-    byDate.set(k, {
-      total: prev.total + Number(e.amount),
-      fixed: prev.fixed || e.is_fixed,
-      planned: prev.planned || e.is_planned,
-      count: prev.count + 1,
-    });
-  }
-
-  const dayItems = (expenses ?? []).filter((e) => e.date === selected);
-
-  function shift(delta: number) {
-    let m = cursor.month + delta, y = cursor.year;
-    if (m < 1) { m = 12; y -= 1; }
-    if (m > 12) { m = 1; y += 1; }
-    setCursor({ month: m, year: y });
-  }
-
-  const todayStr = today.toISOString().slice(0, 10);
+  const categoriesById = new Map((allCategories ?? []).map((category) => [category.id, category.name]));
+  const expensesByMonth = Array.from({ length: 12 }, (_, index) =>
+    (expenses ?? []).filter((expense) => new Date(`${expense.date}T00:00:00`).getMonth() === index),
+  );
 
   return (
-    <AppShell subtitle="Calendrier" title={monthLabel(cursor.month, cursor.year)}>
-      <div className="flex items-center justify-between mb-3">
-        <Button variant="ghost" size="icon" onClick={() => shift(-1)}><ChevronLeft className="h-4 w-4" /></Button>
-        <span className="text-sm text-muted-foreground">Anticipez vos dépenses</span>
-        <Button variant="ghost" size="icon" onClick={() => shift(1)}><ChevronRight className="h-4 w-4" /></Button>
+    <AppShell subtitle="Calendrier annuel" title={String(currentYear)}>
+      <div className="flex items-center justify-between mb-4">
+        <Button variant="ghost" size="icon" aria-label="Année précédente" onClick={() => setYear(currentYear - 1)}>
+          <ChevronLeft className="h-4 w-4" />
+        </Button>
+        <span className="text-sm text-muted-foreground">Dépenses de l'année</span>
+        <Button variant="ghost" size="icon" aria-label="Année suivante" onClick={() => setYear(currentYear + 1)}>
+          <ChevronRight className="h-4 w-4" />
+        </Button>
       </div>
 
-      <section className="rounded-2xl border border-border bg-card p-3">
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
-          {["L","M","M","J","V","S","D"].map((d, i) => <div key={i}>{d}</div>)}
-        </div>
-        <div className="grid grid-cols-7 gap-1">
-          {grid.map((d, i) => {
-            if (!d) return <div key={i} />;
-            const iso = `${cursor.year}-${String(cursor.month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-            const info = byDate.get(iso);
-            const isToday = iso === todayStr;
-            const isSel = iso === selected;
-            const isFuture = new Date(iso) > today;
+      <section>
+        <h2 className="mb-3 font-display text-xl">Dépenses par mois</h2>
+        <div className="space-y-4">
+          {expensesByMonth.map((monthExpenses, index) => {
+            const month = index + 1;
+            const total = monthExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
             return (
-              <button
-                key={i}
-                onClick={() => setSelected(iso)}
-                className={cn(
-                  "aspect-square rounded-lg text-xs flex flex-col items-center justify-center gap-0.5 border transition-colors",
-                  isSel ? "border-primary bg-primary/10" : "border-transparent",
-                  isToday && !isSel && "border-primary/40",
-                  !info && !isSel && "hover:bg-secondary",
-                )}
-              >
-                <span className={cn("font-medium", isFuture && "text-muted-foreground")}>{d}</span>
-                {info && (
-                  <div className="flex gap-0.5 items-center">
-                    <span className={cn(
-                      "h-1 w-1 rounded-full",
-                      info.planned ? "bg-accent-foreground/50" : "bg-primary",
-                    )} />
-                    {info.fixed && <Pin className="h-1.5 w-1.5 text-primary" />}
+              <section key={month} aria-label={monthLabel(month, currentYear)} className="space-y-2">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h3 className="font-display text-lg capitalize">
+                    {new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(new Date(currentYear, index, 1))}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs tabular-nums text-muted-foreground">{eur.format(total)}</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const today = new Date();
+                        const defaultDate = today.getFullYear() === currentYear && today.getMonth() === index
+                          ? today.toISOString().slice(0, 10)
+                          : `${currentYear}-${String(month).padStart(2, "0")}-01`;
+                        setAddMonth(month);
+                        setDate(defaultDate);
+                        setCategoryId("");
+                      }}
+                    >
+                      <Plus className="mr-1 h-4 w-4" />
+                      Ajouter
+                    </Button>
+                  </div>
+                </div>
+                {monthExpenses.length === 0 ? (
+                  <p className="rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+                    Aucune dépense ce mois-ci.
+                  </p>
+                ) : (
+                  <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+                    {monthExpenses.map((expense) => (
+                      <div key={expense.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium">{expense.notes || expense.merchant || "Dépense"}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {categoriesById.get(expense.category_id ?? "") ?? "Sans catégorie"}
+                            {" · "}
+                            {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(`${expense.date}T00:00:00`))}
+                            {" · "}
+                            {expense.is_planned ? "Prévu" : "Réalisé"}
+                          </p>
+                        </div>
+                        <span className="shrink-0 tabular-nums text-sm">{eur.format(Number(expense.amount))}</span>
+                      </div>
+                    ))}
                   </div>
                 )}
-              </button>
+              </section>
             );
           })}
         </div>
       </section>
-
-      <section className="mt-5">
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="font-display text-lg">
-            {new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(selected))}
-          </h2>
-          {dayItems.length > 0 && (
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {eur.format(dayItems.reduce((s, e) => s + Number(e.amount), 0))}
-            </span>
-          )}
-        </div>
-        {dayItems.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucune dépense ce jour-là.</p>
-        ) : (
-          <div className="rounded-2xl border border-border bg-card divide-y divide-border overflow-hidden">
-            {dayItems.map((e) => (
-              <div key={e.id} className="flex items-center justify-between px-4 py-3">
-                <div className="min-w-0 flex items-center gap-2">
-                  {e.is_fixed && <Pin className="h-3.5 w-3.5 text-primary" />}
-                  {e.recurring && !e.is_fixed && <Repeat className="h-3.5 w-3.5 text-muted-foreground" />}
-                  <div>
-                    <p className="text-sm font-medium truncate">{e.merchant || "Dépense"}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {e.is_planned ? "Prévu" : "Réalisé"}
-                      {e.is_fixed && " · fixe"}
-                    </p>
-                  </div>
-                </div>
-                <span className="tabular-nums text-sm">{eur.format(Number(e.amount))}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="mt-6 rounded-2xl border border-border bg-card p-4 space-y-3">
-        <h2 className="font-display text-lg">Ajouter au {new Date(selected).toLocaleDateString("fr-FR")}</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">Montant</Label>
-            <Input value={amount} onChange={(e) => setAmount(e.target.value)}
-              inputMode="decimal" placeholder="0" className="mt-1.5 h-11 rounded-xl tabular-nums" />
-          </div>
-          <div>
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">Commerçant</Label>
-            <Input value={merchant} onChange={(e) => setMerchant(e.target.value)}
-              placeholder="Ex : Loyer" className="mt-1.5 h-11 rounded-xl" />
-          </div>
-        </div>
-        {(categories?.length ?? 0) > 0 && (
-          <div>
-            <Label className="text-xs uppercase tracking-wider text-muted-foreground">Catégorie</Label>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {categories!.map((c) => (
-                <button key={c.id} type="button" onClick={() => setCategoryId(c.id)}
-                  className={cn("px-3 h-9 rounded-full border text-xs",
-                    categoryId === c.id
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card border-border hover:border-primary/40")}>
-                  {c.name}
-                </button>
-              ))}
+      <Dialog open={addMonth !== null} onOpenChange={(open) => !open && setAddMonth(null)}>
+        <DialogContent>
+          <form
+            className="space-y-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              addExpense.mutate();
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>
+                Ajouter une dépense — {addMonth !== null ? monthLabel(addMonth, currentYear) : ""}
+              </DialogTitle>
+            </DialogHeader>
+            <div>
+              <Label htmlFor="calendar-expense-amount">Montant</Label>
+              <Input
+                id="calendar-expense-amount"
+                required
+                inputMode="decimal"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                placeholder="0"
+                className="mt-1"
+              />
             </div>
-          </div>
-        )}
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={isFixed} onChange={(e) => setIsFixed(e.target.checked)} />
-          <Pin className="h-4 w-4 text-primary" />
-          Dépense fixe / récurrente
-        </label>
-        <Button onClick={() => addPlanned.mutate()} disabled={addPlanned.isPending} className="w-full h-11 rounded-xl">
-          <Plus className="h-4 w-4 mr-1" />
-          {addPlanned.isPending ? "Ajout…" : "Ajouter"}
-        </Button>
-      </section>
+            <div>
+              <Label htmlFor="calendar-expense-description">Description</Label>
+              <Input
+                id="calendar-expense-description"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Ex. Courses hebdomadaires"
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="calendar-expense-merchant">Commerçant</Label>
+              <Input
+                id="calendar-expense-merchant"
+                value={merchant}
+                onChange={(event) => setMerchant(event.target.value)}
+                placeholder="Ex. Carrefour"
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="calendar-expense-category">Catégorie</Label>
+              <Select
+                value={categoryId}
+                onValueChange={setCategoryId}
+              >
+                <SelectTrigger id="calendar-expense-category-trigger" className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                  <SelectValue placeholder="Sélectionner une catégorie" />
+                </SelectTrigger>
+
+                <SelectContent>
+                  {allCategories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="recurring" onCheckedChange={setRecurring} checked={recurring} />
+              <Label htmlFor="recurring">
+                Dépense récurrente
+              </Label>
+            </div>
+            <div>
+              <Label htmlFor="calendar-expense-date">Date</Label>
+              <Input
+                id="calendar-expense-date"
+                required
+                type="date"
+                min={addMonth === null ? undefined : `${currentYear}-${String(addMonth).padStart(2, "0")}-01`}
+                max={addMonth === null ? undefined : `${currentYear}-${String(addMonth).padStart(2, "0")}-${new Date(currentYear, addMonth, 0).getDate()}`}
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <DialogFooter>
+              <Button type="submit" disabled={addExpense.isPending}>
+                {addExpense.isPending ? "Enregistrement…" : "Enregistrer"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
-}
-
-function buildGrid(year: number, month: number): (number | null)[] {
-  const first = new Date(year, month - 1, 1);
-  const daysInMonth = new Date(year, month, 0).getDate();
-  // Monday-first
-  const firstDayIdx = (first.getDay() + 6) % 7;
-  const cells: (number | null)[] = Array(firstDayIdx).fill(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-  while (cells.length % 7 !== 0) cells.push(null);
-  return cells;
 }
