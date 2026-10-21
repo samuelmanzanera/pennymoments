@@ -9,6 +9,7 @@ import { eur, currentMonth, monthLabel, todayISO } from "@/lib/format";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Trash2, Plus, Repeat } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 const CATEGORIES = [
   { id: "salary", label: "Salaire" },
@@ -123,21 +124,19 @@ function Revenues() {
           <div className="mt-2 flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (
               <button key={c.id} type="button" onClick={() => setCategory(c.id)}
-                className={`px-3 h-9 rounded-full border text-xs ${
-                  category === c.id
+                className={`px-3 h-9 rounded-full border text-xs ${category === c.id
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-card border-border hover:border-primary/40"
-                }`}>
+                  }`}>
                 {c.label}
               </button>
             ))}
           </div>
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={recurring} onChange={(e) => setRecurring(e.target.checked)} />
-          <Repeat className="h-4 w-4 text-muted-foreground" />
-          Revenu récurrent
-        </label>
+        <div className="flex items-center space-x-2">
+          <Switch id="recurring" onCheckedChange={setRecurring} checked={recurring} />
+          <Label htmlFor="recurring">Revenu récurrent</Label>
+        </div>
         <Button onClick={() => add.mutate()} disabled={add.isPending}
           className="w-full h-11 rounded-xl">
           <Plus className="h-4 w-4 mr-1" />

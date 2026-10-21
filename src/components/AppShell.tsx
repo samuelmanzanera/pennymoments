@@ -56,7 +56,7 @@ export function AppShell({
         {action}
       </header>
       <main className="flex-1 px-5 pb-32">{children}</main>
-      <nav className="fixed bottom-0 inset-x-0 mx-auto max-w-md border-t border-border bg-surface-elevated/95 backdrop-blur-md safe-bottom flex items-stretch px-2">
+      <nav className="fixed bottom-0 inset-x-0 mx-auto max-w-md border-t border-border bg-surface-elevated/95 backdrop-blur-md safe-bottom flex items-stretch px-2 py-2">
         <NavItem to="/dashboard" icon={Home} label="Accueil" active={pathname === "/dashboard"} />
         <NavItem to="/budget" icon={Wallet} label="Budget" active={pathname === "/budget"} />
         <Link to="/add" className="flex flex-1 flex-col items-center justify-center gap-1 py-1">
@@ -64,8 +64,9 @@ export function AppShell({
             <Plus className="h-6 w-6" />
           </span>
           <span className="text-[11px] font-medium text-muted-foreground">Ajouter</span>
-        </Link>
+        </Link> 
         <NavItem to="/insights" icon={Sparkles} label="Bilan" active={pathname === "/insights"} />
+        <NavItem to="/settings" icon={Wallet} label="Paramètres" active={pathname === "/settings"} />
       </nav>
     </div>
   );

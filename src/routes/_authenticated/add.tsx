@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,11 @@ import { currentMonth, todayISO } from "@/lib/format";
 import { toast } from "sonner";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { Plus, Repeat } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Field, FieldGroup } from "@/components/ui/field"
+
 
 export const Route = createFileRoute("/_authenticated/add")({
   head: () => ({ meta: [{ title: "Ajouter une dépense — Mindful Budget" }] }),
@@ -18,12 +23,17 @@ export const Route = createFileRoute("/_authenticated/add")({
 
 function AddExpense() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { month, year } = currentMonth();
   const [amount, setAmount] = useState("");
   const [merchant, setMerchant] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [date, setDate] = useState(todayISO());
   const [notes, setNotes] = useState("");
+  const [recurring, setRecurring] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const [newCategoryName, setNewCategoryName] = useState("");
 
   const { data: categories } = useQuery({
     queryKey: ["categories", month, year],
@@ -44,11 +54,47 @@ function AddExpense() {
     },
   });
 
+  const createCategory = useMutation({
+    mutationFn: async () => {
+      if (!newCategoryName.trim()) throw new Error("Nom de catégorie invalide");
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) throw new Error("Non connecté");
+
+      const { data: budget } = await supabase
+        .from("budgets")
+        .select("id")
+        .eq("month", month)
+        .eq("year", year)
+        .maybeSingle();
+      if (!budget) throw new Error("Budget introuvable");
+      const { data: d, error } = await supabase
+        .from("budget_categories")
+        .insert({
+          budget_id: budget.id,
+          name: newCategoryName.trim(),
+          sort_order: categories?.length ?? 0,
+          user_id: u.user!.id
+        })
+        .select()
+        .single();
+      if (error) throw error;
+
+      return d;
+    },
+    onSuccess: async (data) => {
+      toast.success(`Catégorie "${data.name}" créée`);
+      setCategoryId(data.id);
+      setNewCategoryName("");
+      setModalOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["categories", month, year] });
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+
   const save = useMutation({
     mutationFn: async () => {
       const amt = Number(amount.replace(",", "."));
       if (!amt || amt <= 0) throw new Error("Montant invalide");
-      if (!categoryId) throw new Error("Choisissez une catégorie");
       const { data: u } = await supabase.auth.getUser();
       const { error } = await supabase.from("expenses").insert({
         user_id: u.user!.id,
@@ -58,6 +104,7 @@ function AddExpense() {
         date,
         notes: notes.trim() || null,
         source: "manual",
+        recurring,
       });
       if (error) throw error;
     },
@@ -109,6 +156,35 @@ function AddExpense() {
                 {c.name}
               </button>
             ))}
+            <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+              <DialogTrigger asChild>
+                <Button className="flex items-center px-4 h-10 rounded-full border text-sm transition-all bg-white text-primary font-bold" type="button">
+                  Ajouter <Plus />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-sm">
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  createCategory.mutate();
+                }} className="flex flex-col gap-4 items-start">
+                  <DialogHeader>
+                    <DialogTitle>Ajouter une nouvelle catégorie</DialogTitle>
+                  </DialogHeader>
+                  <FieldGroup>
+                    <Field>
+                      <Label htmlFor="new-category">Nom de la catégorie</Label>
+                      <Input id="new-category" name="name" onChange={(e) => setNewCategoryName(e.target.value)} value={newCategoryName} />
+                    </Field>
+                  </FieldGroup>
+                  <DialogFooter className="flex flex-row justify-end gap-2">
+                    <DialogClose asChild>
+                      <Button variant="outline">Annuler</Button>
+                    </DialogClose>
+                    <Button type="submit">Sauvegarder</Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 
@@ -131,6 +207,12 @@ function AddExpense() {
               className="mt-2 h-11 rounded-xl"
             />
           </div>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Switch id="recurring" onCheckedChange={setRecurring} checked={recurring} />
+          <Label htmlFor="recurring">
+            Revenu récurrent
+          </Label>
         </div>
 
         <div>
