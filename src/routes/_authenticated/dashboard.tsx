@@ -193,9 +193,9 @@ function Dashboard() {
         <section className="mt-6">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-display text-xl">Dernières dépenses</h2>
-            <Link to="/add" className="text-xs text-muted-foreground inline-flex items-center gap-1">
+            {/* <Link to="/add" className="text-xs text-muted-foreground inline-flex items-center gap-1">
               Tout voir <ArrowRight className="h-3 w-3" />
-            </Link>
+            </Link> */}
           </div>
           <div className="rounded-2xl border border-border bg-card divide-y divide-border overflow-hidden">
             {data.expenses.slice(0, 6).map((e) => (
