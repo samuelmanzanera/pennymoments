@@ -71,8 +71,10 @@ pnpm landing:build     # typecheck + production build in apps/landing/dist
 
 Before going live, replace the placeholder store URLs in
 `apps/landing/src/config.ts` (App Store link; Google Play renders as "Bientôt"
-until the Android app ships). The `dist/` output is fully static — deploy it
-alongside `webhost/` (e.g. Cloudflare Pages / Netlify).
+until the Android app ships). See `apps/landing/README.md` for the passkey
+`.well-known/` files and the GitHub Pages deployment — the landing
+deployment now also serves the passkey domain binding (it replaces the
+former `webhost/` folder).
 
 ### Deploy to GitHub Pages
 
