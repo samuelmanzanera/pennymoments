@@ -1,1 +1,14 @@
-project_id = "ltvpugywcmsvnarjxafo"
+project_id = "tnzbnwplaaddspngqzwd"
+# --- Passkeys (WebAuthn) -----------------------------------------------------
+# Applies when pushing config to the hosted project (or set the same values in
+# Dashboard → Authentication → Passkeys):
+#   RP display name : PennyMoments
+#   RP ID           : pennymoments.com
+#   RP origins      : https://pennymoments.com
+[auth.passkey]
+enabled = true
+
+[auth.webauthn]
+rp_display_name = "PennyMoments"
+rp_id = "pennymoments.com"
+rp_origins = ["https://pennymoments.com"]
