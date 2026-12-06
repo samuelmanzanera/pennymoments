@@ -1,0 +1,2 @@
+# GitHub Pages serves with Jekyll by default; disabling it avoids
+# processing surprises and is required for paths starting with _.
