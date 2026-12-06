@@ -1,9 +1,0 @@
-# Mindful Budget
-
-> Le budget familial, en douceur. Un compagnon financier mobile-first pour les familles, avec coach IA bienveillant.
-
-Mindful Budget aide les parents et familles à rester conscients de leurs dépenses sans automatisation totale ni jargon bancaire.
-
-## Pages
-- [Accueil](/): présentation du produit et inscription
-- [Connexion](/auth): se connecter ou créer un compte
