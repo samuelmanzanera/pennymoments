@@ -1,5 +1,103 @@
 # Family Coin Companion
 
+This repository is a **pnpm monorepo**:
+
+| Location | What it is |
+| --- | --- |
+| repo root | pnpm workspace root (Supabase CLI, scripts) |
+| `apps/mobile` | **PennyMoments** — the React Native (Expo) app for families, with required auth (passkey / magic link) |
+| `apps/landing` | **pennymoments.com landing page** — French, conversion-first one-pager (Vite + React) |
+| `packages/shared` | Shared TypeScript domain logic (types, money formatting, budget math) |
+
+## PennyMoments mobile app
+
+The React Native app is a **faithful mobile port of the web app** — same French UI, same "Mindful Budget" design system (warm sand background, deep forest primary, Fraunces display serif, Inter body), same layout and features:
+
+- **Accueil** — hero "Reste à dépenser" card with progress, quick-actions grid, categories with progress bars, recent expenses, mindfulness tip.
+- **Budget** — total planifié, budget disponible (revenus du mois), editable category rows, add-category form, suggestions on first run.
+- **Ajouter** (center ＋ button) — big amount field, category chips, merchant, date picker, note, recurring switch.
+- **Revenus** — monthly income hero, add form with source/category chips, by-category totals, history.
+- **Calendrier** — annual view by month, add an expense to any month.
+- **Bilan mois** — health banner, key figures, budget vs réalité, fixe vs variable, top dépenses.
+- **Bilan IA** — weekly summary + "Pistes douces" recommendations (generated locally on device; the web app calls its AI backend).
+- **Paramètres** — profile name, data management, destructive zone with "SUPPRIMER" confirmation.
+
+Everything is stored locally on the device (AsyncStorage) — no account needed yet. Seeded with the web app's suggested budget and friendly demo data.
+
+### Run it locally
+
+```sh
+pnpm install            # once, at the repo root
+
+# In a browser (no phone needed):
+pnpm mobile:web         # opens http://localhost:8081
+
+# On a real device with Expo Go:
+pnpm mobile             # scan the QR code with Expo Go (iOS/Android)
+```
+
+Other useful commands:
+
+```sh
+pnpm --filter @pennymoments/mobile typecheck   # tsc --noEmit
+pnpm --filter @pennymoments/mobile lint        # expo lint
+```
+
+### Notes
+
+- Expo SDK 58, expo-router, React Native 0.88. No Xcode/Android Studio needed to try it — Expo Go covers both.
+- Shared logic (money formatting `1 234 €`, month queries, weekly insight heuristic, seed data) lives in `packages/shared` and is reused by both apps.
+- Differences from the web app: no Supabase auth yet (local-first; the account/password sections of web settings are replaced by local data management), and the weekly insight is generated on-device instead of by the server-side AI. Data sync with the web app's Supabase backend is the natural next step.
+- The legacy web app at the root still runs as before: `npm run dev`.
+
+---
+
+## Landing page (`apps/landing`)
+
+The marketing site for the mobile app, in French, aimed at families who want a
+calm, healthy budget — with a light financial-education angle. Built with
+**Vite + React + TypeScript**, as a single conversion-led page: hero with a
+pure-CSS phone mockup of the app, trust bar, 3-step "how it works", features,
+financial-education lessons, testimonials, FAQ and App Store CTAs throughout.
+
+It reuses the app's **Mindful Budget** design system (warm sand `#FAF8F3`,
+deep forest `#2E5A4B`, Fraunces display + Inter body) so the site → app
+transition feels seamless.
+
+```sh
+pnpm landing           # dev server (http://localhost:5173)
+pnpm landing:build     # typecheck + production build in apps/landing/dist
+```
+
+Before going live, replace the placeholder store URLs in
+`apps/landing/src/config.ts` (App Store link; Google Play renders as "Bientôt"
+until the Android app ships). The `dist/` output is fully static — deploy it
+alongside `webhost/` (e.g. Cloudflare Pages / Netlify).
+
+### Deploy to GitHub Pages
+
+`.github/workflows/deploy-landing.yml` builds and deploys the landing page to
+GitHub Pages on every push to `main` touching `apps/landing/**` (or manually,
+via *Run workflow*). One-time setup:
+
+1. Repo **Settings → Pages → Source: "GitHub Actions"**.
+2. Same page → **Custom domain: `pennymoments.com`** (GitHub verifies it via
+   the `CNAME` file included in the build).
+3. At your DNS provider, point the domain to the Pages server — for the apex
+   domain, `A` records to `185.199.108.153`, `185.199.109.153`,
+   `185.199.110.153`, `185.199.111.153` (and/or `AAAA` to
+   `2606:50c0:8000::153` … `8003`), plus a `www` → `pennymoments.com` CNAME.
+4. Once verified, enable **Enforce HTTPS**.
+
+The Vite `base` stays at `/` (domain root) thanks to the `CNAME` file
+(`apps/landing/public/CNAME`). If you ever revert to project pages
+(`samuelmanzanera.github.io/family-coin-companion`), set
+`VITE_BASE=/family-coin-companion/` in the workflow build step instead.
+
+---
+
+# Original web app documentation
+
 Build a Production-Ready MVP: AI-Assisted Family Budgeting App
 
 You are a Senior SaaS Architect, Product Manager, UX Designer, and Full-Stack Engineer.
@@ -187,6 +285,13 @@ Merchant
 Category
 
 Show confirmation screen before saving.
+
+> **Status (2026-12): implemented in the mobile app (`/voice`).** On-device
+> pipeline: push-to-talk → whisper.cpp transcription (fr) → local GGUF LLM
+> (llama.rn) extracts amount / merchant / category (existing or new) /
+> date / recurrence / note → editable confirmation screen saves the expense
+> with `source: "voice"`. Models download once inside the app; web gets a
+> typed-sentence fallback using the rules parser.
 
 Receipt Scanning Feature
 
