@@ -1,19 +1,37 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { AppShell } from "@/components/AppShell";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, IconButton } from "@/components/ui";
+import {
+  LESSONS,
+  currentLessonIndex,
+  generateSuggestions,
+  isDismissed,
+} from "@pennymoments/shared";
 import { useStore } from "@/store";
 import { FONTS, useTheme } from "@/theme";
 
 export default function InsightsScreen() {
   const t = useTheme();
+  const router = useRouter();
   const data = useStore((s) => s.data);
   const generateInsight = useStore((s) => s.generateInsight);
+  const dismissSuggestion = useStore((s) => s.dismissSuggestion);
   const [pending, setPending] = useState(false);
 
   const latest = data.insights[0] ?? null;
-  const recs = latest?.recommendations ?? [];
+
+  // The coach re-evaluates on every data change — suggestions are derived,
+  // the feedback loop (dismissals) is what persists.
+  const suggestions = useMemo(
+    () => generateSuggestions(data).filter((s) => !isDismissed(data.coach_feedback, s.id)),
+    [data],
+  );
+
+  const completed = data.education_progress?.completed ?? [];
+  const lesson = LESSONS[currentLessonIndex(completed)];
 
   const run = () => {
     if (pending) return;
@@ -51,30 +69,108 @@ export default function InsightsScreen() {
         </Text>
       </View>
 
-      {/* Pistes douces */}
-      {recs.length > 0 && (
-        <View style={{ marginTop: 24 }}>
-          <Text
-            style={{
-              fontFamily: FONTS.displayMedium,
-              fontSize: 20,
-              color: t.foreground,
-              marginBottom: 12,
-            }}
-          >
-            Pistes douces
-          </Text>
+      {/* Coach suggestions — observe → suggest → feedback */}
+      <View style={{ marginTop: 24 }}>
+        <Text
+          style={{
+            fontFamily: FONTS.displayMedium,
+            fontSize: 20,
+            color: t.foreground,
+            marginBottom: 12,
+          }}
+        >
+          Pistes douces
+        </Text>
+        {suggestions.length === 0 ? (
+          <Card>
+            <Text style={{ fontSize: 14, lineHeight: 21, color: t.mutedForeground }}>
+              Rien à signaler cette semaine — tout va bien. Revenez après avoir noté quelques
+              dépenses.
+            </Text>
+          </Card>
+        ) : (
           <View style={{ gap: 10 }}>
-            {recs.map((r, i) => (
-              <Card key={i}>
-                <Text style={{ fontSize: 14, lineHeight: 21, color: t.foreground }}>{r}</Text>
+            {suggestions.map((s) => (
+              <Card key={s.id}>
+                <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: "600", color: t.foreground }}>
+                      {s.title}
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 13.5,
+                        lineHeight: 20,
+                        color: t.mutedForeground,
+                        marginTop: 4,
+                      }}
+                    >
+                      {s.body}
+                    </Text>
+                    {s.action ? (
+                      <Button
+                        label={s.action.label}
+                        variant="outline"
+                        height={38}
+                        onPress={() => router.push(s.action!.href as never)}
+                        style={{ marginTop: 12, alignSelf: "flex-start" }}
+                      />
+                    ) : null}
+                  </View>
+                  <IconButton onPress={() => dismissSuggestion(s.id)} size={28}>
+                    <Ionicons name="close" size={16} color={t.mutedForeground} />
+                  </IconButton>
+                </View>
               </Card>
             ))}
           </View>
-        </View>
-      )}
+        )}
+        <Text
+          style={{ fontSize: 12, color: t.mutedForeground, textAlign: "center", marginTop: 12 }}
+        >
+          Basé sur vos dépenses réelles, recalculé à chaque ouverture. Ignorer une piste la met en
+          pause deux semaines.
+        </Text>
+      </View>
 
-      {/* Generate */}
+      {/* Leçon de la semaine */}
+      <Card onPress={() => router.push("/lessons")} style={{ marginTop: 24 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <Text style={{ fontSize: 26 }}>{lesson.icon}</Text>
+          <View style={{ flex: 1 }}>
+            <Text
+              style={{
+                fontSize: 11,
+                letterSpacing: 0.8,
+                fontWeight: "600",
+                color: t.primary,
+                textTransform: "uppercase",
+              }}
+            >
+              Leçon de la semaine
+            </Text>
+            <Text
+              style={{
+                fontFamily: FONTS.displayMedium,
+                fontSize: 16,
+                color: t.foreground,
+                marginTop: 2,
+              }}
+            >
+              {lesson.title}
+            </Text>
+            <Text
+              style={{ fontSize: 12.5, color: t.mutedForeground, marginTop: 2 }}
+              numberOfLines={1}
+            >
+              {lesson.tagline} · {lesson.minutes} min
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={t.mutedForeground} />
+        </View>
+      </Card>
+
+      {/* Generate weekly summary */}
       <View style={{ marginTop: 24 }}>
         <Button
           label={pending ? "Génération en cours…" : "Générer un nouveau bilan"}
@@ -115,7 +211,8 @@ export default function InsightsScreen() {
             lineHeight: 17,
           }}
         >
-          Aucune décision n'est prise à votre place — vous restez aux commandes.
+          Aucune décision n'est prise à votre place — vous restez aux commandes. Tout se calcule sur
+          votre téléphone.
         </Text>
       </View>
     </AppShell>

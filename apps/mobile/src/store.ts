@@ -19,6 +19,7 @@ interface Store {
   data: AppData;
   // Budget
   createBudget: (withSuggested: boolean) => string;
+  createBudgetFromTemplate: (categories: { name: string; amount: number }[]) => void;
   addCategory: (name: string, amount: number) => string;
   deleteCategory: (id: string) => void;
   updateCategoryAmount: (id: string, amount: number) => void;
@@ -43,6 +44,10 @@ interface Store {
   deleteRevenue: (id: string) => void;
   // Insights (local heuristic version of the AI coach)
   generateInsight: () => void;
+  // Agentic coach — feedback loop
+  dismissSuggestion: (id: string) => void;
+  // Financial education
+  completeLesson: (lessonId: string) => void;
   // Profile & data
   updateProfileName: (name: string) => void;
   restoreDemo: () => void;
@@ -100,6 +105,29 @@ export const useStore = create<Store>()(
           };
         });
         return id;
+      },
+
+      createBudgetFromTemplate: (categories) => {
+        set((state) => {
+          const { month, year } = currentMonth();
+          const id = newId("budget");
+          const total = categories.reduce((s, c) => s + c.amount, 0);
+          const budget: Budget = { id, month, year, total_budget: total };
+          const newCategories = categories.map((c, i) => ({
+            id: newId("cat"),
+            budget_id: id,
+            name: c.name,
+            planned_amount: c.amount,
+            sort_order: i,
+          }));
+          return {
+            data: {
+              ...state.data,
+              budgets: [...state.data.budgets, budget],
+              categories: [...state.data.categories, ...newCategories],
+            },
+          };
+        });
       },
 
       addCategory: (name, amount) => {
@@ -223,6 +251,31 @@ export const useStore = create<Store>()(
             ...state.data.insights.filter((i) => i.week_start !== insight.week_start),
           ];
           return { data: { ...state.data, insights } };
+        }),
+
+      dismissSuggestion: (id) =>
+        set((state) => ({
+          data: {
+            ...state.data,
+            coach_feedback: {
+              dismissed: {
+                ...state.data.coach_feedback?.dismissed,
+                [id]: new Date().toISOString(),
+              },
+            },
+          },
+        })),
+
+      completeLesson: (lessonId) =>
+        set((state) => {
+          const completed = state.data.education_progress?.completed ?? [];
+          if (completed.includes(lessonId)) return state;
+          return {
+            data: {
+              ...state.data,
+              education_progress: { completed: [...completed, lessonId] },
+            },
+          };
         }),
 
       updateProfileName: (name) =>

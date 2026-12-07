@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { AppShell } from "@/components/AppShell";
@@ -14,6 +15,7 @@ export default function BudgetScreen() {
   const addCategory = useStore((s) => s.addCategory);
   const deleteCategory = useStore((s) => s.deleteCategory);
   const updateCategoryAmount = useStore((s) => s.updateCategoryAmount);
+  const router = useRouter();
 
   const { month, year } = currentMonth();
   const overview = monthOverview(data, month, year);
@@ -34,10 +36,10 @@ export default function BudgetScreen() {
           <Text
             style={{ fontSize: 13, color: t.mutedForeground, marginTop: 8, textAlign: "center" }}
           >
-            Démarrez avec nos catégories suggérées, ou créez le vôtre.
+            Démarrez avec un modèle pré-rempli (50/30/20, famille…), ou créez le vôtre.
           </Text>
           <View style={{ marginTop: 20, gap: 8, alignSelf: "stretch" }}>
-            <Button label="Utiliser les suggestions" onPress={() => createBudget(true)} />
+            <Button label="Créer avec un modèle" onPress={() => router.push("/budget-wizard")} />
             <Button label="Partir de zéro" variant="outline" onPress={() => createBudget(false)} />
           </View>
         </Card>

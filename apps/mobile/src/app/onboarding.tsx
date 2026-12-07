@@ -7,7 +7,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Dimensions, Pressable, ScrollView, Text, View, type ScrollViewInstance } from "react-native";
+import {
+  Dimensions,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from "react-native";
 import { Button } from "@/components/ui";
 import { FONTS, useTheme } from "@/theme";
 

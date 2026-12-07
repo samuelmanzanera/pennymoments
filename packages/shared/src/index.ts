@@ -61,6 +61,16 @@ export interface Profile {
   name: string;
 }
 
+/** Coach feedback loop — dismissed suggestion ids with their dismiss date. */
+export interface CoachFeedback {
+  dismissed: Record<string, string>; // id → ISO date
+}
+
+/** Financial-education progress. */
+export interface EducationProgress {
+  completed: string[]; // lesson ids
+}
+
 export interface AppData {
   version: 2;
   profile: Profile;
@@ -69,6 +79,8 @@ export interface AppData {
   expenses: Expense[];
   revenues: Revenue[];
   insights: Insight[];
+  coach_feedback?: CoachFeedback;
+  education_progress?: EducationProgress;
 }
 
 // ---------------------------------------------------------------------------
@@ -103,13 +115,33 @@ export function eurPrecise(amount: number): string {
 // ---------------------------------------------------------------------------
 
 const MONTHS = [
-  "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
 ];
 
 const MONTHS_SHORT = [
-  "janv.", "févr.", "mars", "avr.", "mai", "juin",
-  "juil.", "août", "sept.", "oct.", "nov.", "déc.",
+  "janv.",
+  "févr.",
+  "mars",
+  "avr.",
+  "mai",
+  "juin",
+  "juil.",
+  "août",
+  "sept.",
+  "oct.",
+  "nov.",
+  "déc.",
 ];
 
 export function currentMonth(date: Date = new Date()): { month: number; year: number } {
@@ -267,9 +299,7 @@ export function generateWeeklyInsight(data: AppData, now: Date = new Date()): In
     byCat[e.category_id] = (byCat[e.category_id] ?? 0) + e.amount;
   }
   const topId = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const topName = topId
-    ? data.categories.find((c) => c.id === topId)?.name ?? null
-    : null;
+  const topName = topId ? (data.categories.find((c) => c.id === topId)?.name ?? null) : null;
 
   let trend: string;
   if (prevTotal === 0) {
@@ -371,7 +401,13 @@ export function createSeedData(now: Date = new Date()): AppData {
   const entries: SeedEntry[] = [
     { day: 1, amount: 850, merchant: "Loyer", category: "Logement", fixed: true, planned: true },
     { daysAgo: 5, amount: 62.4, merchant: "EDF", category: "Logement", fixed: true },
-    { daysAgo: 0, amount: 76.3, merchant: "Carrefour", category: "Courses", notes: "Courses de la semaine" },
+    {
+      daysAgo: 0,
+      amount: 76.3,
+      merchant: "Carrefour",
+      category: "Courses",
+      notes: "Courses de la semaine",
+    },
     { daysAgo: 1, amount: 8.4, merchant: "Boulangerie", category: "Courses" },
     { daysAgo: 6, amount: 112.8, merchant: "Carrefour", category: "Courses" },
     { daysAgo: 2, amount: 48.9, merchant: "Pharmacie", category: "Bébé", notes: "Couches + lait" },
@@ -406,8 +442,22 @@ export function createSeedData(now: Date = new Date()): AppData {
   const day1 = dayOfMonthOrToday(year, month, 1, now);
   const day5 = dayOfMonthOrToday(year, month, 5, now);
   const revenues: Revenue[] = [
-    { id: "seed-rev-1", source: `Salaire ${monthName(month)}`, category: "salary", amount: 2450, date: day1, recurring: true },
-    { id: "seed-rev-2", source: "Aides CAF", category: "benefits", amount: 123.5, date: day5, recurring: true },
+    {
+      id: "seed-rev-1",
+      source: `Salaire ${monthName(month)}`,
+      category: "salary",
+      amount: 2450,
+      date: day1,
+      recurring: true,
+    },
+    {
+      id: "seed-rev-2",
+      source: "Aides CAF",
+      category: "benefits",
+      amount: 123.5,
+      date: day5,
+      recurring: true,
+    },
   ];
 
   return {
@@ -418,5 +468,15 @@ export function createSeedData(now: Date = new Date()): AppData {
     expenses,
     revenues,
     insights: [],
+    coach_feedback: { dismissed: {} },
+    education_progress: { completed: [] },
   };
 }
+
+// ---------------------------------------------------------------------------
+// Feature modules — budget templates, financial education, agentic coach
+// ---------------------------------------------------------------------------
+
+export * from "./budget-templates";
+export * from "./education";
+export * from "./coach";

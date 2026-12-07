@@ -127,19 +127,22 @@ workflows and commands.
 
 - [x] Mobile app (MVP, local-first, voice expenses on-device)
 - [x] Landing page + passkey domain
+- [x] Budget templates & creation wizard (50/30/20…), financial-education lessons, agentic coach v1 ([docs/MODULES.md](docs/MODULES.md))
 - [ ] App Store release, real store URLs on the landing page
 - [ ] Android version (assetlinks.json already in place)
+- [ ] Coach phase 2: local-LLM tone personalization of suggestions
 - [ ] Shared family accounts & real-time sync (Supabase)
 - [ ] Savings goals, subscription tracking
-- [ ] Weekly financial-education lessons, delivered in-app
+- [ ] Weekly financial-education lessons, delivered in-app (extended program)
 
 ## Documentation
 
-| Doc                                                | Content                                                           |
-| -------------------------------------------------- | ----------------------------------------------------------------- |
-| [`apps/mobile/AGENTS.md`](apps/mobile/AGENTS.md)   | Expo conventions, commands, EAS builds                            |
-| [`apps/landing/README.md`](apps/landing/README.md) | Landing page, passkey `.well-known/`, GitHub Pages setup          |
-| [`docs/PRODUCT.md`](docs/PRODUCT.md)               | The original product spec (the founding prompt, kept for context) |
+| Doc                                                | Content                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`apps/mobile/AGENTS.md`](apps/mobile/AGENTS.md)   | Expo conventions, commands, EAS builds                                   |
+| [`apps/landing/README.md`](apps/landing/README.md) | Landing page, passkey `.well-known/`, GitHub Pages setup                 |
+| [`docs/MODULES.md`](docs/MODULES.md)               | Architecture: education module, budget templates & wizard, agentic coach |
+| [`docs/PRODUCT.md`](docs/PRODUCT.md)               | The original product spec (the founding prompt, kept for context)        |
 
 ---
 
