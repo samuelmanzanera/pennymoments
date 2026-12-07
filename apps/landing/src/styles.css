@@ -726,6 +726,452 @@ p {
   font-size: 0.95rem;
 }
 
+/* ---------- Walkthrough (l'app en vrai) ---------- */
+
+.walkthrough {
+  border-block: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.walk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+  margin-top: 3rem;
+}
+
+.walk-row {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.walk-row-reversed .walk-visual {
+  order: 2;
+}
+
+.walk-row-reversed .walk-copy {
+  order: 1;
+}
+
+.walk-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.walk-body {
+  color: var(--muted-foreground);
+  font-size: 1.03rem;
+  margin-top: 1rem;
+}
+
+.walk-body strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.walk-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* Mini phone screens */
+
+.phone-mini {
+  width: 280px;
+  border-radius: 38px;
+  padding: 10px;
+  box-shadow: var(--shadow-phone);
+}
+
+.phone-mini .phone-notch {
+  display: none;
+}
+
+.phone-screen-mini {
+  padding: 1.2rem 0.9rem 1rem;
+  border-radius: 30px;
+  min-height: 0;
+  gap: 0.7rem;
+}
+
+.ms-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.ms-kicker {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.ms-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--foreground);
+}
+
+.ms-chip-row {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.ms-chip {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.ms-chip-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.ms-income {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.6rem 0.8rem;
+}
+
+.ms-income span {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+
+.ms-income strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.ms-roles {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.ms-role {
+  flex: 1;
+  background: var(--secondary);
+  border-radius: 10px;
+  padding: 0.45rem 0.5rem;
+}
+
+.ms-role span {
+  display: block;
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.ms-role strong {
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.ms-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.7rem 0.8rem;
+}
+
+.ms-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+}
+
+.ms-row + .ms-row {
+  border-top: 1px solid var(--muted);
+}
+
+.ms-row-name {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.ms-row-amount {
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-row-amount em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.65rem;
+  color: var(--muted-foreground);
+}
+
+.ms-row-plain {
+  font-weight: 500;
+}
+
+.ms-row-chip {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.ms-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+
+.ms-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.ms-hint {
+  margin-top: 0.45rem;
+  font-size: 0.62rem;
+  color: var(--success);
+  font-weight: 500;
+}
+
+.ms-cta {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 999px;
+  padding: 0.65rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ms-cta-secondary {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.ms-footnote {
+  text-align: center;
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+}
+
+/* Voice screen */
+
+.ms-mic-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0;
+}
+
+.ms-mic {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--primary);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 8px var(--primary-soft);
+}
+
+.ms-mic::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-foreground);
+  border-top-color: transparent;
+  transform: rotate(45deg);
+}
+
+.ms-mic-dot {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  opacity: 0;
+  animation: ms-pulse 1.8s ease-out infinite;
+}
+
+.ms-mic-dot-2 {
+  animation-delay: 0.6s;
+}
+
+.ms-mic-dot-3 {
+  animation-delay: 1.2s;
+}
+
+@keyframes ms-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.ms-sentence {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--foreground);
+  text-align: center;
+}
+
+/* Chat screen */
+
+.ms-bubble {
+  max-width: 88%;
+  border-radius: 14px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.ms-bubble strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-bubble-user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-bottom-right-radius: 4px;
+}
+
+.ms-bubble-coach {
+  align-self: flex-start;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  border-bottom-left-radius: 4px;
+}
+
+.ms-bubble + .ms-bubble {
+  margin-top: -0.35rem;
+}
+
+/* Bilan screen */
+
+.ms-hero {
+  background: var(--primary);
+  border-radius: 16px;
+  padding: 0.8rem 0.9rem;
+  color: var(--primary-foreground);
+}
+
+.ms-hero-label {
+  display: block;
+  font-size: 0.62rem;
+  opacity: 0.85;
+}
+
+.ms-hero-amount {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.6rem;
+  margin: 0.15rem 0 0.5rem;
+}
+
+.ms-hero .ms-progress {
+  background: rgb(255 255 255 / 0.22);
+  margin-top: 0;
+}
+
+.ms-hero .ms-progress span {
+  background: var(--primary-foreground);
+}
+
+.ms-suggestion {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+}
+
+.ms-suggestion + .ms-suggestion {
+  border-top: 1px solid var(--muted);
+}
+
+.ms-suggestion strong {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--foreground);
+}
+
+.ms-suggestion p {
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+  margin-top: 0.1rem;
+}
+
+.ms-close {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ms-lesson {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--success-soft);
+  border-radius: 14px;
+  padding: 0.6rem 0.8rem;
+}
+
+.ms-lesson span {
+  font-size: 1rem;
+}
+
+.ms-lesson strong {
+  display: block;
+  font-size: 0.7rem;
+  color: #2c4a35;
+}
+
+.ms-lesson p {
+  font-size: 0.62rem;
+  color: #2c4a35;
+  opacity: 0.8;
+}
+
 /* ---------- Testimonials ---------- */
 
 .quotes {
@@ -971,6 +1417,23 @@ p {
 
   .lessons {
     grid-template-columns: 1fr;
+  }
+
+  .walk-rows {
+    gap: 3.5rem;
+  }
+
+  .walk-row {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .walk-row-reversed .walk-visual {
+    order: 1;
+  }
+
+  .walk-row-reversed .walk-copy {
+    order: 2;
   }
 
   .trust-inner {

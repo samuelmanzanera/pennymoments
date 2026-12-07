@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LINKS, APP_NAME } from "../config";
 
 const NAV_ITEMS = [
+  { href: "#apercu", label: "L'app en vrai" },
   { href: "#fonctionnalites", label: "Fonctionnalités" },
   { href: "#education", label: "Éducation financière" },
   { href: "#temoignages", label: "Témoignages" },

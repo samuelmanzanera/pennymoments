@@ -2,6 +2,7 @@ import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import TrustBar from "./components/TrustBar";
 import HowItWorks from "./components/HowItWorks";
+import Walkthrough from "./components/Walkthrough";
 import Features from "./components/Features";
 import Education from "./components/Education";
 import Testimonials from "./components/Testimonials";
@@ -17,6 +18,7 @@ export default function App() {
         <Hero />
         <TrustBar />
         <HowItWorks />
+        <Walkthrough />
         <Features />
         <Education />
         <Testimonials />
