@@ -6,6 +6,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 import { makeRedirectUri } from "expo-auth-session";
+import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -18,6 +19,7 @@ import {
 } from "react-native";
 import { Button, Input, Muted } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
+import { enterGuestMode } from "@/lib/guest";
 import { errorMessage } from "@/lib/voice/engine";
 import { isPasskeySupported, signInWithPasskey } from "@/lib/passkey";
 import { FONTS, useTheme } from "@/theme";
@@ -47,6 +49,7 @@ async function createSessionFromUrl(url: string) {
 
 export default function LoginScreen() {
   const t = useTheme();
+  const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
@@ -97,6 +100,11 @@ export default function LoginScreen() {
           "Vérifiez qu'une clé d'accès a été enregistrée pour ce compte, puis réessayez.",
       );
     }
+  };
+
+  const tryWithoutAccount = async () => {
+    await enterGuestMode();
+    router.replace("/(tabs)/dashboard");
   };
 
   return (
@@ -243,6 +251,14 @@ export default function LoginScreen() {
                 {error}
               </Text>
             ) : null}
+
+            <Button
+              label="Essayer sans compte (données locales)"
+              variant="ghost"
+              height={44}
+              onPress={tryWithoutAccount}
+              style={{ alignSelf: "stretch", marginTop: 8 }}
+            />
           </View>
         )}
 

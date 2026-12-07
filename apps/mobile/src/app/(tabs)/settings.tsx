@@ -1,25 +1,37 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
+import { useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Modal, Text, TextInput, View } from "react-native";
 import { AppShell } from "@/components/AppShell";
 import { Button, Card, Input } from "@/components/ui";
 import { errorMessage } from "@/lib/voice/engine";
 import { supabase } from "@/lib/supabase";
+import { exitGuestMode, isGuest } from "@/lib/guest";
 import { isPasskeySupported, registerPasskey as runPasskeyRegistration } from "@/lib/passkey";
 import { useStore } from "@/store";
 import { FONTS, useTheme } from "@/theme";
 
 export default function SettingsScreen() {
   const t = useTheme();
+  const router = useRouter();
   const data = useStore((s) => s.data);
   const updateProfileName = useStore((s) => s.updateProfileName);
   const restoreDemo = useStore((s) => s.restoreDemo);
   const clearAll = useStore((s) => s.clearAll);
 
   const passkeyReady = useMemo(() => isPasskeySupported(), []);
+  const [guest, setGuest] = useState(false);
+  useEffect(() => {
+    isGuest().then(setGuest);
+  }, []);
 
   const signOut = () => {
     supabase.auth.signOut();
+  };
+
+  const goCreateAccount = async () => {
+    await exitGuestMode();
+    router.replace("/login");
   };
 
   const registerPasskey = async () => {
@@ -124,19 +136,35 @@ export default function SettingsScreen() {
             </View>
           </View>
           <View style={{ gap: 10 }}>
-            <Button
-              label="Ajouter une clé d'accès (passkey)"
-              variant="outline"
-              onPress={registerPasskey}
-              disabled={!passkeyReady}
-              style={{ alignSelf: "stretch" }}
-            />
-            <Button
-              label="Se déconnecter"
-              variant="outline"
-              onPress={signOut}
-              style={{ alignSelf: "stretch" }}
-            />
+            {guest ? (
+              <>
+                <Button
+                  label="Créer un compte (ou se connecter)"
+                  onPress={goCreateAccount}
+                  style={{ alignSelf: "stretch" }}
+                />
+                <Text style={{ fontSize: 12, color: t.mutedForeground, lineHeight: 17 }}>
+                  Mode local : vos données restent sur cet appareil. Un compte permet plus tard la
+                  synchronisation entre membres de la famille — rien d'autre ne change.
+                </Text>
+              </>
+            ) : (
+              <>
+                <Button
+                  label="Ajouter une clé d'accès (passkey)"
+                  variant="outline"
+                  onPress={registerPasskey}
+                  disabled={!passkeyReady}
+                  style={{ alignSelf: "stretch" }}
+                />
+                <Button
+                  label="Se déconnecter"
+                  variant="outline"
+                  onPress={signOut}
+                  style={{ alignSelf: "stretch" }}
+                />
+              </>
+            )}
           </View>
           <Text style={{ fontSize: 12, color: t.mutedForeground, marginTop: 12, lineHeight: 17 }}>
             La clé d'accès stocke la connexion sur cet appareil (Face ID / empreinte), liée à
