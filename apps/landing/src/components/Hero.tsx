@@ -19,15 +19,17 @@ export default function Hero() {
           </Reveal>
           <Reveal delay={120}>
             <p className="hero-sub">
-              PennyMoments accompagne votre foyer vers un budget sain : notez une dépense en
-              3&nbsp;secondes, gardez un œil sur le <strong>reste à dépenser</strong>, et apprenez
-              les réflexes qui changent tout — sans jargon, sans tableur, sans banque connectée.
+              Créez votre plan en <strong>5 minutes</strong> avec un modèle 50/30/20, notez une
+              dépense en <strong>3 secondes</strong> — même à la voix — et apprenez les réflexes qui
+              changent tout, avec un coach IA qui ne quitte pas votre téléphone. Sans jargon, sans
+              tableur, sans banque connectée.
             </p>
           </Reveal>
           <Reveal delay={180}>
             <StoreButtons className="hero-cta" />
             <p className="hero-note">
-              Gratuit pour commencer · iPhone · Aucune carte bancaire requise
+              Gratuit le premier mois · Aucune carte bancaire · IA locale, rien ne quitte votre
+              téléphone
             </p>
           </Reveal>
         </div>

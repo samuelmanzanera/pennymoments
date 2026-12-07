@@ -9,8 +9,8 @@ export default function FinalCta() {
           <div className="final-cta">
             <h2>Votre budget serein commence ce soir.</h2>
             <p>
-              Créez votre premier plan en 5 minutes, ce soir, sur le canapé. Et laissez le reste
-              venir doucement.
+              Choisissez un modèle, créez votre plan en 5 minutes sur le canapé — et laissez le
+              reste venir doucement, une leçon et un dimanche à la fois.
             </p>
             <StoreButtons className="final-cta-buttons" />
           </div>

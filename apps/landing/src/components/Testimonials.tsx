@@ -5,13 +5,13 @@ const QUOTES = [
     initials: "SM",
     name: "Sarah, maman de deux enfants",
     quote:
-      "Pour la première fois, je sais ce qu'il me reste à dépenser sans ouvrir trois applis bancaires. Le bilan du dimanche soir est devenu notre petit rituel.",
+      "J'ai créé notre budget avec le modèle famille en cinq minutes, un soir sur le canapé. Le dimanche, le bilan tombe tout seul — et le coach m'a aidée à démarrer un fonds d'urgence sans y penser.",
   },
   {
     initials: "TL",
     name: "Thomas & Léa, en couple depuis 6 ans",
     quote:
-      "Le rendez-vous budget hebdo a changé nos conversations sur l'argent. On ajuste le plan ensemble, sans reproches. C'est l'app qui nous ressemble.",
+      "Le rendez-vous budget hebdo a changé nos conversations sur l'argent. On ajuste le plan ensemble, sans reproches. Et la leçon « parler budget à deux » a tout déclenché.",
   },
   {
     initials: "MB",

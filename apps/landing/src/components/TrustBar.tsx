@@ -1,7 +1,16 @@
 const TRUST_ITEMS = [
+  {
+    icon: "⚖️",
+    title: "Plan prêt en 5 minutes",
+    text: "Modèles 50/30/20, calculés sur vos revenus.",
+  },
+  {
+    icon: "🤖",
+    title: "IA sur votre téléphone",
+    text: "Coach et dictée : rien ne quitte l'appareil.",
+  },
   { icon: "🔒", title: "Sans banque connectée", text: "Aucun accès à vos comptes, jamais." },
-  { icon: "📱", title: "Données sur votre téléphone", text: "Vos dépenses restent chez vous." },
-  { icon: "💳", title: "Gratuit pour commencer", text: "Sans carte bancaire, sans engagement." },
+  { icon: "💳", title: "Gratuit le 1er mois", text: "Sans carte bancaire, sans engagement." },
 ];
 
 export default function TrustBar() {

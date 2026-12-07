@@ -29,10 +29,12 @@ export default function Education() {
       <div className="container">
         <Reveal>
           <p className="section-eyebrow">Éducation financière</p>
-          <h2>Apprenez les réflexes qui changent tout.</h2>
+          <h2>8 leçons, une par semaine, 5 minutes chacune.</h2>
           <p className="section-sub">
-            PennyMoments ne se contente pas de compter : elle vous transmet, 5&nbsp;minutes par
-            semaine, les bases d'un budget serein — en français clair, jamais en jargon bancaire.
+            PennyMoments ne se contente pas de compter : elle vous transmet les bases d'un budget
+            serein — la règle 50/30/20, les fonds d'urgence, fixe vs variable, parler budget à deux…
+            En français clair, avec un mini-quiz pour ancrer chaque réflexe. Jamais en jargon
+            bancaire.
           </p>
         </Reveal>
         <div className="lessons">
@@ -48,8 +50,9 @@ export default function Education() {
         </div>
         <Reveal delay={120}>
           <p className="education-note">
-            🎓 Les leçons arrivent directement dans l'app, au rythme d'une par semaine. Le premier
-            mois est gratuit — de quoi tenir un budget complet et apprendre les fondamentaux.
+            🎓 Les 8 leçons vivent dans l'app, au rythme d'une par semaine — avec un mini-quiz à la
+            fin de chacune. Le premier mois est gratuit : de quoi créer votre plan et apprendre les
+            fondamentaux.
           </p>
         </Reveal>
       </div>

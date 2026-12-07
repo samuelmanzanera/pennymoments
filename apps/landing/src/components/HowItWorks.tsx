@@ -4,17 +4,17 @@ const STEPS = [
   {
     step: "1",
     title: "Créez votre plan en 5 minutes",
-    text: "Logement, courses, bébé, transport… Nos suggestions de catégories remplissent déjà 80 % du travail. Ajustez, validez, c'est prêt.",
+    text: "Choisissez un modèle — Équilibre 50/30/20, Famille avec bébé, Budget serré — il se remplit tout seul à partir de vos revenus. Ajustez chaque ligne à votre vie, validez.",
   },
   {
     step: "2",
     title: "Notez vos dépenses en 3 secondes",
-    text: "Trois taps, ou simplement la voix : « 15 euros boulangerie ». L'application comprend le montant, le commerçant et la catégorie.",
+    text: "Trois taps, ou simplement la voix : « 15 euros boulangerie ». L'IA embarquée, sur votre téléphone, range tout à sa place — vous validez, c'est tout.",
   },
   {
     step: "3",
-    title: "Suivez votre bilan chaque semaine",
-    text: "Un résumé clair de ce qui s'est passé, des pistes douces pour la suite — et jamais de reproche. Votre budget devient une habitude légère.",
+    title: "Le dimanche soir, un point calme",
+    text: "Votre bilan de la semaine vous attend — dans l'app et en notification si vous le souhaitez. Des pistes douces tirées de vos vraies dépenses, jamais de reproches.",
   },
 ];
 

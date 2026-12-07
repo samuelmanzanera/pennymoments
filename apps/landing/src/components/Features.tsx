@@ -2,9 +2,24 @@ import Reveal from "./Reveal";
 
 const FEATURES = [
   {
+    icon: "⚖️",
+    title: "Modèles 50 / 30 / 20",
+    text: "Pas de page blanche : un modèle pré-rempli (Équilibre 50/30/20, Famille avec bébé, Budget serré), calculé sur vos revenus réels. Chaque ligne reste ajustable — un plan vivant, pas un carcan.",
+  },
+  {
     icon: "🎙️",
     title: "Dépense à la voix",
     text: "Dites « 43 euros Carrefour courses » et c'est noté. L'intelligence embarquée extrait le montant, le commerçant et la catégorie — vous validez, c'est tout.",
+  },
+  {
+    icon: "💬",
+    title: "Un coach qui discute avec vous",
+    text: "« Peut-on réduire les courses sans se priver ? » Votre coach connaît vos chiffres réels du mois et répond — en 2 minutes, sur votre téléphone, sans jargon.",
+  },
+  {
+    icon: "🌱",
+    title: "Des pistes qui apprennent",
+    text: "Le coach observe votre rythme, vos fixes vs variables, votre épargne — et propose des pistes douces. Écartez-en une : elle ne revient pas pendant deux semaines.",
   },
   {
     icon: "🧭",
@@ -12,24 +27,9 @@ const FEATURES = [
     text: "Le seul chiffre qui compte vraiment, visible dès l'ouverture : ce qu'il vous reste, par catégorie et pour le mois entier.",
   },
   {
-    icon: "🗂️",
-    title: "Budget par catégories",
-    text: "Un plan clair et ajustable : logement, courses, bébé, loisirs… Modifiez une ligne en un tap quand la vie décide autrement.",
-  },
-  {
     icon: "🌙",
     title: "Bilan mensuel doux",
-    text: "Budget prévu vs réalité, fixe vs variable, top dépenses : tout est raconté simplement, sans tableur ni culpabilité.",
-  },
-  {
-    icon: "📅",
-    title: "Calendrier familial",
-    text: "Noël, la rentrée, les vacances : anticipez les grosses dépenses de l'année et placez de côté, mois après mois.",
-  },
-  {
-    icon: "🌱",
-    title: "Conseils qui respectent",
-    text: "Chaque semaine, des pistes d'amélioration posées avec bienveillance. L'app vous accompagne, elle ne vous juge jamais.",
+    text: "Budget prévu vs réalité, fixe vs variable, top dépenses : tout est raconté simplement, sans tableur ni culpabilité. Et un résumé hebdo chaque dimanche.",
   },
 ];
 

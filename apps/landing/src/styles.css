@@ -548,7 +548,7 @@ p {
 
 .trust-inner {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem;
 }
 
@@ -974,9 +974,9 @@ p {
   }
 
   .trust-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
-    max-width: 480px;
+    max-width: 640px;
     margin-inline: auto;
   }
 
@@ -986,6 +986,11 @@ p {
 }
 
 @media (max-width: 760px) {
+  .trust-inner {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+
   .nav-toggle {
     display: flex;
   }

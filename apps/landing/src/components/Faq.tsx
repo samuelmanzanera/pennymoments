@@ -2,6 +2,14 @@ import Reveal from "./Reveal";
 
 const FAQ_ITEMS = [
   {
+    q: "L'IA sait-elle tout sur moi ?",
+    a: "Non — et c'est voulu. L'intelligence de PennyMoments tourne entièrement sur votre téléphone : la dictée vocale, le coach et ses suggestions fonctionnent sans envoyer vos données sur un serveur. Et surtout : l'IA propose, vous décidez. Écarter une piste la met simplement en pause deux semaines.",
+  },
+  {
+    q: "Puis-je essayer sans créer de compte ?",
+    a: "Oui. PennyMoments est local-first : l'application fonctionne entièrement sans compte, vos données restant sur votre appareil. Un compte ne sert qu'à la synchronisation entre membres de la famille — vous pouvez l'ajouter plus tard, sans rien changer d'autre.",
+  },
+  {
     q: "Est-ce que PennyMoments se connecte à ma banque ?",
     a: "Non, et c'est volontaire. Aucun accès à vos comptes, aucune donnée bancaire. Vous notez vos dépenses vous-même (en 3 secondes ou à la voix) : c'est ce petit geste qui entretient votre conscience de dépense, là où l'automatisation totale vous rend aveugle.",
   },
