@@ -25,7 +25,7 @@ export default function LessonDetailScreen() {
 
   if (!lesson) {
     return (
-      <AppShell subtitle="Leçon" title="Introuvable">
+      <AppShell subtitle="Leçon" title="Introuvable" back={() => router.back()}>
         <Card>
           <Text style={{ fontSize: 14, color: t.mutedForeground }}>
             Cette leçon n'existe pas (ou plus).
@@ -50,7 +50,7 @@ export default function LessonDetailScreen() {
   };
 
   return (
-    <AppShell subtitle="Éducation financière" title={lesson.title}>
+    <AppShell subtitle="Éducation financière" title={lesson.title} back={() => router.back()}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 24 }}>{lesson.icon}</Text>

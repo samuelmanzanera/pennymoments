@@ -111,7 +111,7 @@ export default function BudgetWizardScreen() {
   // --- Step 1: template choice ---------------------------------------------
   if (step === 1) {
     return (
-      <AppShell subtitle="Nouveau budget" title={monthLabel(month, year)}>
+      <AppShell subtitle="Nouveau budget" title={monthLabel(month, year)} back={() => router.back()}>
         {header}
         <ScrollView showsVerticalScrollIndicator={false}>
           <Text
@@ -166,7 +166,7 @@ export default function BudgetWizardScreen() {
   // --- Step 3: review --------------------------------------------------------
   if (step === 3) {
     return (
-      <AppShell subtitle="Nouveau budget" title={monthLabel(month, year)}>
+      <AppShell subtitle="Nouveau budget" title={monthLabel(month, year)} back={() => router.back()}>
         {header}
         <ScrollView showsVerticalScrollIndicator={false}>
           <Card style={{ backgroundColor: t.primary, borderColor: t.primary }}>
@@ -231,7 +231,7 @@ export default function BudgetWizardScreen() {
 
   // --- Step 2: income + editable amounts ------------------------------------
   return (
-    <AppShell subtitle="Nouveau budget" title={monthLabel(month, year)}>
+    <AppShell subtitle="Nouveau budget" title={monthLabel(month, year)} back={() => router.back()}>
       {header}
       <ScrollView showsVerticalScrollIndicator={false}>
         <Card>

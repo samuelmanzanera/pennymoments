@@ -22,7 +22,7 @@ export default function LessonsScreen() {
   const remaining = LESSONS.filter((l) => !completed.includes(l.id)).length;
 
   return (
-    <AppShell subtitle="Éducation financière" title="Les leçons">
+    <AppShell subtitle="Éducation financière" title="Les leçons" back={() => router.back()}>
       {/* Progress */}
       <Card style={{ backgroundColor: t.primary, borderColor: t.primary }}>
         <Text style={{ fontSize: 12, color: t.primaryForeground, opacity: 0.8 }}>
