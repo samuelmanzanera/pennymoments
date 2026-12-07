@@ -10,9 +10,7 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.sam-manza.pennymoments",
-      "associatedDomains": [
-        "webcredentials:pennymoments.com"
-      ]
+      "associatedDomains": ["webcredentials:pennymoments.com"]
     },
     "android": {
       "adaptiveIcon": {
@@ -35,6 +33,12 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Autoriser PennyMoments à photographier vos tickets de caisse."
+        }
+      ],
       [
         "expo-splash-screen",
         {

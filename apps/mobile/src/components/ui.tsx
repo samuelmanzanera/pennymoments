@@ -153,17 +153,26 @@ export function IconButton({
 // Inputs
 // ---------------------------------------------------------------------------
 
-export function FieldLabel({ children }: { children: ReactNode }) {
+export function FieldLabel({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<TextStyle>;
+}) {
   const t = useTheme();
   return (
     <Text
-      style={{
-        fontSize: 11,
-        letterSpacing: 0.8,
-        textTransform: "uppercase",
-        color: t.mutedForeground,
-        fontWeight: "600",
-      }}
+      style={[
+        {
+          fontSize: 11,
+          letterSpacing: 0.8,
+          textTransform: "uppercase",
+          color: t.mutedForeground,
+          fontWeight: "600",
+        },
+        style,
+      ]}
     >
       {children}
     </Text>
@@ -346,9 +355,9 @@ export function Muted({ children, style }: { children: ReactNode; style?: StyleP
 }
 
 /** Thin horizontal divider inside grouped cards (divide-y). */
-export function Divider() {
+export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
-  return <View style={{ height: 1, backgroundColor: t.border }} />;
+  return <View style={[{ height: 1, backgroundColor: t.border }, style]} />;
 }
 
 const styles = StyleSheet.create({

@@ -1,0 +1,6 @@
+{
+  "name": "penny-ocr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local on-device receipt OCR (Vision framework) for PennyMoments."
+}

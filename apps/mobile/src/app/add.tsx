@@ -127,6 +127,36 @@ export default function AddExpenseScreen() {
         }
       >
         <View style={{ gap: 20 }}>
+          {/* Scanner un ticket — the fast lane for grocery runs */}
+          <Card
+            onPress={() => router.push("/scan-receipt")}
+            style={{ borderColor: t.primary, backgroundColor: t.primarySoft }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 13,
+                  backgroundColor: t.card,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name="receipt-outline" size={20} color={t.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 15, fontWeight: "600", color: t.foreground }}>
+                  Scanner un ticket de caisse
+                </Text>
+                <Text style={{ fontSize: 12, color: t.mutedForeground, marginTop: 2 }}>
+                  Photo → articles rangés par catégorie, en un tap
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={t.mutedForeground} />
+            </View>
+          </Card>
+
           {/* Big amount */}
           <Card style={{ padding: 24, alignItems: "center" }}>
             <FieldLabel>Montant</FieldLabel>

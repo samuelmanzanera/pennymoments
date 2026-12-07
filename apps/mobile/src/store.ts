@@ -21,6 +21,8 @@ interface Store {
   createBudget: (withSuggested: boolean) => string;
   createBudgetFromTemplate: (categories: { name: string; amount: number }[]) => void;
   addCategory: (name: string, amount: number) => string;
+  /** Creates a category with no planned amount if absent; returns its id. */
+  ensureCategory: (name: string) => string;
   deleteCategory: (id: string) => void;
   updateCategoryAmount: (id: string, amount: number) => void;
   // Expenses
@@ -72,7 +74,7 @@ const EMPTY_DATA: AppData = {
 
 export const useStore = create<Store>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       data: createSeedData(),
 
       createBudget: (withSuggested) => {
@@ -153,6 +155,40 @@ export const useStore = create<Store>()(
               budgets: state.data.budgets.map((b) =>
                 b.id === budgetId ? { ...b, total_budget: plannedTotal + amount } : b,
               ),
+            },
+          };
+        });
+        return id;
+      },
+
+      ensureCategory: (name) => {
+        const trimmed = name.trim();
+        // Fast path: already exists anywhere (any month's budget).
+        const existing = get().data.categories.find(
+          (c) => c.name.trim().toLowerCase() === trimmed.toLowerCase(),
+        );
+        if (existing) return existing.id;
+
+        const id = newId("cat");
+        set((state) => {
+          const { month, year } = currentMonth();
+          const overview = monthOverview(state.data, month, year);
+          if (!overview.budget) return state;
+          const budgetId = overview.budget.id;
+          const siblings = getCategories(state.data, budgetId);
+          return {
+            data: {
+              ...state.data,
+              categories: [
+                ...state.data.categories,
+                {
+                  id,
+                  budget_id: budgetId,
+                  name: trimmed,
+                  planned_amount: 0,
+                  sort_order: siblings.length,
+                },
+              ],
             },
           };
         });
