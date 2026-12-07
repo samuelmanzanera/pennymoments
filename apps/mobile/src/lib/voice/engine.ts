@@ -25,5 +25,6 @@ export const engine: VoiceEngine = {
   ensureLlmModel: async () => unsupported("ensureLlmModel"),
   transcribe: async () => unsupported("transcribe"),
   interpret: async () => unsupported("interpret"),
+  chat: async () => unsupported("chat"),
   releaseAll: async () => undefined,
 };

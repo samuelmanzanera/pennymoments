@@ -35,5 +35,6 @@ export const engine: VoiceEngine = {
     method: "rules",
     text,
   }),
+  chat: async () => unavailable("IA locale (coach)"),
   releaseAll: async () => undefined,
 };

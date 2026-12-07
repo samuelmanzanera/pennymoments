@@ -1,17 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { AppShell } from "@/components/AppShell";
 import { Button, Card, IconButton } from "@/components/ui";
 import {
   LESSONS,
   currentLessonIndex,
+  currentMonth,
   generateSuggestions,
   isDismissed,
+  monthOverview,
+  type CoachSuggestion,
 } from "@pennymoments/shared";
 import { useStore } from "@/store";
 import { FONTS, useTheme } from "@/theme";
+import { coachEngine } from "@/lib/coach/engine";
+import type { CoachEnhanceContext } from "@/lib/coach/prompt";
 
 export default function InsightsScreen() {
   const t = useTheme();
@@ -25,10 +30,51 @@ export default function InsightsScreen() {
 
   // The coach re-evaluates on every data change — suggestions are derived,
   // the feedback loop (dismissals) is what persists.
-  const suggestions = useMemo(
+  const baseSuggestions = useMemo(
     () => generateSuggestions(data).filter((s) => !isDismissed(data.coach_feedback, s.id)),
     [data],
   );
+
+  // Agentic layer: on-device LLM rewrites tone only (ids + amounts validated).
+  // `polished` holds the enhanced list for the current baseSuggestions; null
+  // means "not enhanced yet". State is reset during render when the base
+  // changes (official "adjust state when props change" pattern — no effect
+  // setState), and the async pass below never blocks the UI.
+  const [prevBase, setPrevBase] = useState(baseSuggestions);
+  const [polished, setPolished] = useState<CoachSuggestion[] | null>(null);
+  if (prevBase !== baseSuggestions) {
+    setPrevBase(baseSuggestions);
+    setPolished(null);
+  }
+  const suggestions = polished ?? baseSuggestions;
+  const polishedChanged =
+    polished !== null && polished.some((s, i) => s.body !== baseSuggestions[i]?.body);
+
+  useEffect(() => {
+    if (!coachEngine.isNative || polished !== null || baseSuggestions.length === 0) return;
+    let cancelled = false;
+    const { month, year } = currentMonth();
+    const overview = monthOverview(data, month, year);
+    const enhanceContext: CoachEnhanceContext = {
+      profileName: data.profile.name,
+      monthIncome: overview.totalRevenue,
+      monthSpent: overview.totalSpent,
+      monthExpenseCount: overview.expenses.length,
+      completedLessons: data.education_progress?.completed.length ?? 0,
+    };
+    coachEngine
+      .enhance(baseSuggestions, enhanceContext)
+      .then((result) => {
+        if (!cancelled) setPolished(result);
+      })
+      .catch(() => {
+        if (!cancelled) setPolished(baseSuggestions);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [polished, baseSuggestions]);
 
   const completed = data.education_progress?.completed ?? [];
   const lesson = LESSONS[currentLessonIndex(completed)];
@@ -129,7 +175,7 @@ export default function InsightsScreen() {
           style={{ fontSize: 12, color: t.mutedForeground, textAlign: "center", marginTop: 12 }}
         >
           Basé sur vos dépenses réelles, recalculé à chaque ouverture. Ignorer une piste la met en
-          pause deux semaines.
+          pause deux semaines.{polishedChanged ? " Formulé localement sur votre téléphone." : ""}
         </Text>
       </View>
 

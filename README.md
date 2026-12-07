@@ -128,9 +128,9 @@ workflows and commands.
 - [x] Mobile app (MVP, local-first, voice expenses on-device)
 - [x] Landing page + passkey domain
 - [x] Budget templates & creation wizard (50/30/20…), financial-education lessons, agentic coach v1 ([docs/MODULES.md](docs/MODULES.md))
+- [x] Coach phase 2: local-LLM tone personalization of suggestions (strict amount validation)
 - [ ] App Store release, real store URLs on the landing page
 - [ ] Android version (assetlinks.json already in place)
-- [ ] Coach phase 2: local-LLM tone personalization of suggestions
 - [ ] Shared family accounts & real-time sync (Supabase)
 - [ ] Savings goals, subscription tracking
 - [ ] Weekly financial-education lessons, delivered in-app (extended program)

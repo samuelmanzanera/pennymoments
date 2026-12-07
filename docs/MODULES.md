@@ -100,21 +100,31 @@ UI shows at most 4, sorted. `isDismissed()` implements the feedback loop:
 dismissed → hidden for 14 days (`AppData.coach_feedback`), then re-proposed
 if still relevant. Dismissing is one tap, never a guilt screen.
 
-### Where the LLM comes in (phase 2)
+### Where the LLM comes in — implemented
 
-`enhanceWithLLM(suggestions, data)` is the seam. The app already embeds a
-local GGUF model (llama.rn, used for voice expenses — see
-`apps/mobile/src/lib/voice/`). The plan:
+`apps/mobile/src/lib/coach/` mirrors the voice-engine facade pattern:
 
-1. Reuse the same loaded model + runtime from the voice engine.
-2. Build a **structured prompt** containing only numbers the heuristic
-   already produced (amounts, shares, category names) — never ask the LLM to
-   compute or invent.
-3. Ask it to choose the tone and rewrite the wording (French, warm,
-   non-judgmental), and optionally _reorder_ candidates.
-4. **Strict validation**: amounts and ids must survive the rewrite verbatim;
-   anything drifting falls back to the heuristic text.
-5. Same privacy model as voice: runs entirely on-device.
+```
+prompt.ts          # pure: context facts, prompt builder, strict validator
+engine.ts          # facade (Metro resolves native/web)
+engine.native.ts   # llama.rn via the voice engine's chat() — on-device
+engine.web.ts      # heuristic passthrough
+```
+
+- **Model reuse**: the coach speaks through the same local GGUF model
+  (Qwen3 family, see `lib/voice/types.ts`) as voice expenses — a generic
+  `chat()` was added to the `VoiceEngine`. The coach **never downloads** a
+  model on its own: enhancement runs only if the user already downloaded one
+  for voice; otherwise the heuristic output is used as-is.
+- **Structured prompt**: contains only facts the heuristics already produced
+  (amounts, category names, lesson progress) — never asks the model to compute.
+- **Strict validation** (`applyCoachResponse`): the response must cover every
+  original id; each rewritten field is checked field-by-field so every euro
+  amount survives verbatim (multiset comparison, separator-tolerant). Any
+  drift → the heuristic text wins. Unknown ids are dropped, never invented.
+- **UI contract**: the heuristic list renders immediately; the polish pass is
+  async and never blocks; when it lands, the list gains a subtle
+  "Formulé localement sur votre téléphone." note.
 
 ### Hard product rules
 

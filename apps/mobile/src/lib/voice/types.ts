@@ -75,6 +75,16 @@ export interface VoiceEngine {
     llmModelId: string,
   ): Promise<VoiceInterpretation>;
 
+  /**
+   * Generic on-device chat completion with the default local LLM (used by the
+   * coach for tone polish). Callers must check `isLlmDownloaded` first — this
+   * may download the model otherwise.
+   */
+  chat(
+    messages: { role: "system" | "user"; content: string }[],
+    maxTokens?: number,
+  ): Promise<string>;
+
   /** Frees model memory (unloaded contexts). Safe to call repeatedly. */
   releaseAll(): Promise<void>;
 }

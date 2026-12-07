@@ -182,7 +182,9 @@ export function generateSuggestions(data: AppData, now: Date = new Date()): Coac
   return suggestions.sort((a, b) => a.priority - b.priority).slice(0, 4);
 }
 
-/** True when the suggestion was dismissed less than DISMISS_DAYS ago. */
+/**
+ * True when the suggestion was dismissed less than DISMISS_DAYS ago.
+ */
 export function isDismissed(
   feedback: AppData["coach_feedback"],
   id: string,
@@ -193,19 +195,4 @@ export function isDismissed(
   const dismissedAt = new Date(iso).getTime();
   if (Number.isNaN(dismissedAt)) return false;
   return (now.getTime() - dismissedAt) / (24 * 60 * 60 * 1000) < DISMISS_DAYS;
-}
-
-/**
- * Placeholder hook for the agentic layer: the local LLM (llama.rn, already
- * embedded for voice expenses) will rewrite the *tone* of these candidates —
- * never their numbers — based on recent usage. Heuristic output is the
- * always-valid fallback.
- */
-export async function enhanceWithLLM(
-  suggestions: CoachSuggestion[],
-  _data: AppData,
-): Promise<CoachSuggestion[]> {
-  // Phase 2: load the shared local model, build a structured prompt with the
-  // signals, ask for tone polish, validate strictly (amounts must match).
-  return suggestions;
 }

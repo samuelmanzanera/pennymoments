@@ -16,7 +16,13 @@ import type {
   VoiceInterpretation,
   WhisperModelInfo,
 } from "./types";
-import { DEFAULT_WHISPER_MODEL_ID, LLM_MODELS, WHISPER_MODELS, errorMessage } from "./types";
+import {
+  DEFAULT_WHISPER_MODEL_ID,
+  DEFAULT_LLM_MODEL_ID,
+  LLM_MODELS,
+  WHISPER_MODELS,
+  errorMessage,
+} from "./types";
 import { buildInterpretPrompt, draftFromJson, extractJson, parseWithRules } from "./parse";
 
 // Metro resolves `@/lib/voice/engine` to THIS file on iOS/Android, while
@@ -168,6 +174,32 @@ async function interpretWithLlm(
   return { draft: parseWithRules(text, categoryNames, todayISO), method: "rules", text };
 }
 
+async function chatWithLlm(
+  messages: { role: "system" | "user"; content: string }[],
+  maxTokens = 256,
+): Promise<string> {
+  try {
+    const context = await getLlamaContext(DEFAULT_LLM_MODEL_ID);
+    let answer = "";
+    const result = await context.completion(
+      {
+        messages,
+        n_predict: maxTokens,
+        temperature: 0.4,
+        top_k: 20,
+        stop: ["</s>", "user", "User:", "\n\n\n"],
+        chat_template_kwargs: { enable_thinking: false },
+      },
+      (data) => {
+        if (typeof data?.token === "string") answer += data.token;
+      },
+    );
+    return (result.text || answer).trim();
+  } catch (error) {
+    throw new Error(`Génération locale impossible : ${errorMessage(error)}`);
+  }
+}
+
 // --- Engine -----------------------------------------------------------------
 
 export const engine: VoiceEngine = {
@@ -198,6 +230,8 @@ export const engine: VoiceEngine = {
   transcribe: transcribeWithWhisper,
 
   interpret: interpretWithLlm,
+
+  chat: chatWithLlm,
 
   releaseAll: async () => {
     for (const [id, context] of whisperContexts) {
