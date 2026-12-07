@@ -3,10 +3,15 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Modal, Text, TextInput, View } from "react-native";
 import { AppShell } from "@/components/AppShell";
-import { Button, Card, Input } from "@/components/ui";
+import { Button, Card, Input, SwitchRow } from "@/components/ui";
 import { errorMessage } from "@/lib/voice/engine";
 import { supabase } from "@/lib/supabase";
 import { exitGuestMode, isGuest } from "@/lib/guest";
+import {
+  disableWeeklyReminder,
+  enableWeeklyReminder,
+  isReminderEnabled,
+} from "@/lib/notifications";
 import { isPasskeySupported, registerPasskey as runPasskeyRegistration } from "@/lib/passkey";
 import { useStore } from "@/store";
 import { FONTS, useTheme } from "@/theme";
@@ -32,6 +37,27 @@ export default function SettingsScreen() {
   const goCreateAccount = async () => {
     await exitGuestMode();
     router.replace("/login");
+  };
+
+  const [reminderEnabled, setReminderEnabled] = useState(false);
+  useEffect(() => {
+    isReminderEnabled().then(setReminderEnabled);
+  }, []);
+
+  const toggleReminder = async (value: boolean) => {
+    setReminderEnabled(value); // optimistic; reverted below if refused
+    if (value) {
+      const granted = await enableWeeklyReminder(data);
+      if (!granted) {
+        setReminderEnabled(false);
+        Alert.alert(
+          "Notification refusée",
+          "Autorisez les notifications pour PennyMoments dans les réglages iOS, puis réessayez.",
+        );
+      }
+    } else {
+      await disableWeeklyReminder();
+    }
   };
 
   const registerPasskey = async () => {
@@ -169,6 +195,38 @@ export default function SettingsScreen() {
           <Text style={{ fontSize: 12, color: t.mutedForeground, marginTop: 12, lineHeight: 17 }}>
             La clé d'accès stocke la connexion sur cet appareil (Face ID / empreinte), liée à
             pennymoments.com. Aucun mot de passe.
+          </Text>
+        </Card>
+
+        {/* Rappel hebdomadaire */}
+        <Card>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 }}>
+            <View
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                backgroundColor: t.successSoft,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Ionicons name="notifications-outline" size={20} color={t.success} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: FONTS.displayMedium, fontSize: 18, color: t.foreground }}>
+                Rappel hebdomadaire
+              </Text>
+              <Text style={{ fontSize: 12, color: t.mutedForeground, marginTop: 2 }}>
+                Dimanche 20 h 30, une seule notification
+              </Text>
+            </View>
+            <SwitchRow label="" value={reminderEnabled} onChange={toggleReminder} />
+          </View>
+          <Text style={{ fontSize: 12, color: t.mutedForeground, lineHeight: 17 }}>
+            {reminderEnabled
+              ? "Le dimanche soir, votre bilan de la semaine s'affiche — avec la leçon si vous ne l'avez pas encore lue."
+              : "Activez pour recevoir votre bilan de la semaine, le dimanche soir, en douceur. Rien d'autre, jamais."}
           </Text>
         </Card>
 

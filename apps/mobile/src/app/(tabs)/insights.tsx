@@ -216,6 +216,36 @@ export default function InsightsScreen() {
         </View>
       </Card>
 
+      {/* Discuter avec le coach */}
+      <Card onPress={() => router.push("/coach")} style={{ marginTop: 12 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 13,
+              backgroundColor: t.primarySoft,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="chatbubbles-outline" size={20} color={t.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: FONTS.displayMedium, fontSize: 16, color: t.foreground }}>
+              Discuter avec votre coach
+            </Text>
+            <Text
+              style={{ fontSize: 12.5, color: t.mutedForeground, marginTop: 2 }}
+              numberOfLines={1}
+            >
+              Posez vos questions — il connaît vos chiffres, sur votre téléphone.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={t.mutedForeground} />
+        </View>
+      </Card>
+
       {/* Generate weekly summary */}
       <View style={{ marginTop: 24 }}>
         <Button

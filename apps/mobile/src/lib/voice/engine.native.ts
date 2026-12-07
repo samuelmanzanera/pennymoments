@@ -175,7 +175,7 @@ async function interpretWithLlm(
 }
 
 async function chatWithLlm(
-  messages: { role: "system" | "user"; content: string }[],
+  messages: { role: "system" | "user" | "assistant"; content: string }[],
   maxTokens = 256,
 ): Promise<string> {
   try {

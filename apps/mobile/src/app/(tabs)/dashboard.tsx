@@ -1,9 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { AppShell } from "@/components/AppShell";
 import { Button, Card, IconButton, Progress } from "@/components/ui";
 import { dayShort, eur, monthOverview, monthLabel, currentMonth } from "@pennymoments/shared";
+import { refreshWeeklyReminder } from "@/lib/notifications";
 import { useStore } from "@/store";
 import { FONTS, useTheme } from "@/theme";
 
@@ -18,6 +20,12 @@ export default function DashboardScreen() {
   const data = useStore((s) => s.data);
   const { month, year } = currentMonth();
   const overview = monthOverview(data, month, year);
+
+  // The weekly reminder's content follows the latest bilan — re-schedule on
+  // every app open (best-effort, native only, no-op unless enabled).
+  useEffect(() => {
+    refreshWeeklyReminder(data);
+  }, [data]);
 
   const action = (
     <IconButton onPress={() => router.navigate("/(tabs)/settings")}>

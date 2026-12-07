@@ -81,7 +81,7 @@ export interface VoiceEngine {
    * may download the model otherwise.
    */
   chat(
-    messages: { role: "system" | "user"; content: string }[],
+    messages: { role: "system" | "user" | "assistant"; content: string }[],
     maxTokens?: number,
   ): Promise<string>;
 

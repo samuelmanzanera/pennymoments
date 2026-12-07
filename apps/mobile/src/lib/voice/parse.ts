@@ -158,10 +158,11 @@ export function buildInterpretPrompt(
       todayISO +
       ".",
     "- recurring : true si la depense est recurrente, mensuelle, un abonnement, ou se repete chaque mois.",
-    "- merchant : le lieu ou la personne payee, uniquement s'il est present dans la phrase dictee (ex : 'a la boulangerie' → 'Boulangerie'). N'invente jamais un nom. Sinon null.",
+    "- merchant : le lieu ou la personne payee, uniquement s'il est present dans la phrase dictee, apres une preposition comme 'chez', 'a', 'a la', 'au' (ex : 'a la boulangerie' → 'Boulangerie', 'chez Lidl' → 'Lidl'). Les prepositions elles-memes ne font JAMAIS partie du nom. N'invente jamais un nom. Sinon null.",
     "- category : choisis le nom EXACT de la categorie existante la plus probable pour cet achat, en t'aidant du catalogue et des achats recents listes pour chaque categorie. Si aucune categorie existante ne correspond vraiment, category = null et propose new_category dans l'esprit du catalogue (meme nom que le catalogue si pertinent).",
     "- new_category : si aucune categorie existante ne convient, une categorie generique en 1 a 3 mots (ex : Alimentation, Restaurants, Sante, Loisirs).",
-    "- note : une courte description de l'achat (son objet), en 1 a 4 mots, avec une majuscule, en n'utilisant QUE des mots de la phrase dictee. Ex : 'courses au marche' → 'Courses au marche', 'abonnement netflix' → 'Abonnement Netflix'. Ce n'est NI le lieu (merchant) NI la date (hier, il y a N jours).",
+    "- La phrase dictee peut commencer par un verbe de commande (ajoute, note, enregistre, depense...). Ce sont des instructions pour l'application : ignore-les TOTALEMENT — jamais dans note, merchant ou category.",
+    "- note : une courte description de l'achat (son objet), en 1 a 4 mots, avec une majuscule, en n'utilisant QUE des mots de la phrase dictee (jamais un verbe de commande). Ex : 'courses au marche' → 'Courses au marche', 'abonnement netflix' → 'Abonnement Netflix'. Ce n'est NI le lieu (merchant) NI la date (hier, il y a N jours) NI une instruction.",
   ].join("\n");
   const user = `Phrase dictee : "${text}"\nJSON :`;
   return { system, user };
@@ -354,6 +355,7 @@ const FILLER_WORDS = new Set([
   "du",
   "des",
   "a",
+  "à",
   "au",
   "aux",
   "la",
@@ -371,17 +373,40 @@ const FILLER_WORDS = new Set([
   "mes",
   "euros",
   "eur",
+  "€",
   "j",
+  "ai",
+  "est",
+  "etait",
+  "il",
+  "y",
+  "on",
+  "nous",
   "paye",
   "payee",
   "payes",
+  "payer",
   "faire",
   "fait",
   "acheter",
   "achete",
-  "payer",
+  "acheté",
   "aller",
   "alle",
+  // Command verbs — instructions to the app, never note material.
+  "ajoute",
+  "ajouter",
+  "ajouté",
+  "note",
+  "noter",
+  "noté",
+  "enregistre",
+  "enregistrer",
+  "dépense",
+  "dépensé",
+  "dépenses",
+  "depense",
+  "depense",
 ]);
 
 const PLACE_HINT_KEYS = Object.keys(PLACE_CATEGORY_HINTS).sort((a, b) => b.length - a.length);
@@ -394,6 +419,19 @@ export function findPlaceHint(text: string): { key: string; label: string } | nu
     if (new RegExp(`\\b${key}\\b`).test(t)) return { key, label: PLACE_CATEGORY_HINTS[key] };
   }
   return null;
+}
+
+/**
+ * Imperative command verbs ("ajoute 30 euros…", "note mes courses…") are
+ * instructions to the app, never purchase content: they are stripped before
+ * merchant/note/category matching so they can't become note material or
+ * fuzzily match a category ("ajoute" ≈ "Abonnements").
+ */
+const COMMAND_VERBS =
+  /^(?:\s*(?:ajout(?:e|er|ez|ée?|és?es?)|not(?:e|er|ez|ée?|és?es?)|enregistr(?:e|er|ez|ée?|és?es?)|cr(?:é|e)(?:e|er|ez)|d[ée]pens(?:e|er|ez|ée?|és?es?)|pay(?:e|er|ez|ée?|és?es?)|dits?|dis)\b[\s,;:]*)+/i;
+
+export function stripCommands(text: string): string {
+  return text.replace(COMMAND_VERBS, "").trim();
 }
 
 function capitalize(word: string): string {
@@ -422,14 +460,19 @@ export function inferCategoryFromText(
 const DATE_PHRASES =
   /\bil y a\s+(?:\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|quinze|vingt|trente)\s+(?:jours?|semaines?)\b/gi;
 
+/** Words that describe the act of logging, not the purchase — never note material. */
+const LOG_WORDS =
+  /\b(?:ajout(?:e|er|ez|ée?|és?es?)|not(?:e|er|ez|ée?|és?es?)|enregistr(?:e|er|ez|ée?|és?es?)|d[ée]pens(?:e|er|ez|ée?|és?es?))\b/gi;
+
 /** Strips date words and the merchant from a note; drops it if nothing remains. */
 export function cleanNote(note: string | null, merchant: string | null): string | null {
   if (!note) return null;
-  let s = note;
+  let s = stripCommands(note);
   if (merchant) s = s.replace(new RegExp(escapeRegExp(merchant), "gi"), " ");
   s = s
     .replace(DATE_PHRASES, " ")
     .replace(DATE_WORDS, " ")
+    .replace(LOG_WORDS, " ")
     .replace(/\b\d+(?:[.,]\d+)?\b/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
@@ -461,6 +504,9 @@ export function parseWithRules(
   };
   const raw = text.trim();
   if (!raw) return draft;
+  // Command verbs ("ajoute", "note"…) are instructions, never purchase
+  // content — everything below matches against the stripped sentence.
+  const stripped = stripCommands(raw) || raw;
 
   // Amount: "12,50 €", "12.5 euros", "12 eur" — otherwise the first number.
   // Spoken cents: "9 euros 99" → 9.99, "9 euros 5" → 9.05.
@@ -483,18 +529,18 @@ export function parseWithRules(
   // Category: an existing category name in the sentence (fuzzy-matched, since
   // transcription glitches are common) is the strongest signal; place
   // keywords only fill the gap.
-  const matched = matchCategoryName(raw, categoryNames);
+  const matched = matchCategoryName(stripped, categoryNames);
   if (matched) {
     draft.categoryName = matched;
   } else {
-    const hint = inferCategoryFromText(raw, categoryNames);
+    const hint = inferCategoryFromText(stripped, categoryNames);
     draft.categoryName = hint.categoryName;
     draft.newCategoryName = hint.newCategoryName;
   }
 
-  // Merchant: "chez X" strongly implies the payee; a capitalized word after
-  // "à / au" helps too ("à la Boulangerie Dupont"). Trailing date words that
-  // belong to the sentence ("chez Lidl hier") are stripped.
+  // Merchant: "chez X" / "à la X" / "au X" (also accentless "a X" — dictation
+  // and transcription rarely add accents or capitals). Trailing date words
+  // that belong to the sentence ("chez Lidl hier") are stripped.
   const stopWords = new Set([
     "hier",
     "demain",
@@ -515,14 +561,22 @@ export function parseWithRules(
       .join(" ")
       .trim();
   };
-  const merchant =
-    raw.match(/\bchez\s+([\p{L}'&.-]+(?:\s+[\p{L}'&.-]+)?)/iu) ??
-    raw.match(
-      /\b(?:à|au)\s+(?:la\s+|le\s+|les\s+|l\s*')?([A-ZÉÈÀÂÔÛ][\p{L}'&.-]*(?:\s+[A-ZÉÈÀÂÔÛ][\p{L}'&.-]*)?)/u,
-    );
+  const merchant = stripped.match(
+    /\b(?:chez|au|aux|à|a)\s+(?:la\s+|le\s+|les\s+|l\s*')?([\p{L}'&.-]+(?:\s+[\p{L}'&.-]+)?)/iu,
+  );
   if (merchant) {
     const cleaned = cleanMerchant(merchant[1]);
-    if (cleaned) draft.merchant = cleaned;
+    // A purchase keyword ("essence", "carburant") is never a merchant.
+    if (
+      cleaned &&
+      !PRODUCT_HINT_KEYS.has(normalizeText(cleaned)) &&
+      normalizeText(cleaned) !== "euros"
+    ) {
+      draft.merchant = cleaned
+        .split(/\s+/)
+        .map((w) => capitalize(w))
+        .join(" ");
+    }
   }
 
   // A well-known place keyword ("à la boulangerie") is a merchant even when
@@ -534,8 +588,10 @@ export function parseWithRules(
 
   // Note: a short interpretation of the purchase — the meaningful words left
   // once the amount, the date words and the merchant are removed.
-  let residual = raw;
-  if (amountMatch) residual = residual.replace(amountMatch[0], " ");
+  let residual = stripped;
+  if (amountMatch && stripped.includes(amountMatch[0])) {
+    residual = residual.replace(amountMatch[0], " ");
+  }
   if (draft.merchant) {
     residual = residual.replace(new RegExp(escapeRegExp(draft.merchant), "gi"), " ");
   }
